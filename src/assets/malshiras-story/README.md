@@ -1,0 +1,20 @@
+# Malshiras scroll story photo credits
+
+Each source is distributed as local 1,600 × 900 and 720 × 900 WebP crops. The cropped and resized versions retain each original licence. The website lists locations, photographers and links to the originals and licences in its About page under Photo credits.
+
+| Scene and file stem | Source and photographer | Reuse licence | Description and location |
+| --- | --- | --- | --- |
+| 01 · `01-malshiras-hills` | [Bhuleshwar Temple long shot](https://commons.wikimedia.org/wiki/File:Bhuleshwar_Temple_Malsiras_Pune_longShot.jpg) · Amit Chippa | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | View of the Bhuleshwar Temple hill from Malshiras village, Purandar. |
+| 02 · `02-sugarcane-farmers` | [Village life, Farmers on Sugar cane field](https://commons.wikimedia.org/wiki/File:Village_life_,_Farmers_on_Sugar_cane_field_-_panoramio.jpg) · Omar AV | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Farmers in a sugarcane field. Maharashtra, identified as Ambavade in the original tags. Representative image. |
+| 03 · `03-bhuleshwar-temple` | [Bhuleshwar Temple, Malshiras](https://commons.wikimedia.org/wiki/File:Bhuleshwar_Temple,_Malshiras_(59766).jpg) · DesiBoy101 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Temple exterior in Malshiras. The temple is listed in the [Pune Zilla Parishad overview of Purandar](https://www.punezp.gov.in/purandar/). |
+| 04 · `04-vegetable-market` | [Veggies street market, Mumbai](https://commons.wikimedia.org/wiki/File:Veggies_street_market_-_Mumbai_(Maharashtra,_India)_(33533867162).jpg) · François Zeller | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | Vegetable street market in Mumbai, Maharashtra. Representative image. |
+| 05 · `05-regional-road` | [An Indian highway in rural Maharashtra](https://commons.wikimedia.org/wiki/File:An_Indian_highway_in_rural_Maharashtra.jpg) · Sharada Prasad CS | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | Rural highway in Maharashtra. Representative regional infrastructure. |
+| 05 · `05-nazare-dam` | [Nazare Dam, Jejuri, Purandar, Pune](https://commons.wikimedia.org/wiki/File:Nazare_Dam,_Jejuri,_Tal._Purandar_Dist._Pune.jpg) · Bagdane Kailas | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Nazare Dam near Jejuri, an example of regional water infrastructure. |
+| 06 · `06-citizen-services` | Generated with OpenAI ImageGen for this website | Original generated asset | Illustrative close-up of a resident completing a form at an anonymous service counter. |
+| 07 · `07-purandar-landscape` | [Scenery from Purandar Fort](https://commons.wikimedia.org/wiki/File:Scenery_from_kanifnath_Temple_of_purandar_fort.jpg) · Aryan Prajapati 18 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Landscape around Purandar Fort in Pune district. |
+
+Photographs still needed from the Gram Panchayat include the office, Malshiras village market, named local development projects and an aerial panorama of the village. The finale uses the website’s existing landmark icon pending a copy of the official Gram Panchayat logo.
+
+## ImageGen prompt for scene 06
+
+> Photorealistic documentary-style website background for a Maharashtra municipal citizen services scene. Wide 16:9 horizontal photograph. At a plain public help counter, close-up of a resident in a subdued teal cotton sleeve filling out a simple paper application with a pen while a staff member reviews the papers. Hands and documents clustered middle-right around 60 percent of the frame so they remain visible on a centered portrait crop. Natural indoor daylight, dark forest-green and warm neutral palette, sharply believable hands and ordinary Indian context. Left third much calmer and darker with low-detail counter shadow for website text. Generic, anonymous interior and no visible faces. No readable text, identifiable personal data, governmental insignia or building exterior. Single photographic scene, no layout, no graphics, no watermark.

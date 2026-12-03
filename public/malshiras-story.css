@@ -1,0 +1,355 @@
+.municipal-home {
+  overflow: clip;
+}
+
+.home-story-site-header {
+  position: sticky;
+  z-index: 1100;
+  top: 0;
+}
+
+.municipal-home .skip-link:focus {
+  z-index: 1200;
+}
+
+.malshiras-story {
+  --story-cream: #faf5e9;
+  --story-gold: #ffd289;
+  --story-frame: calc(100svh - var(--story-header-height, 0px));
+  --story-scroll: 390svh;
+  position: relative;
+  color: var(--story-cream);
+  background: #193829;
+}
+
+.malshiras-story::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 12px;
+  background: linear-gradient(#e6eee8, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.story-stage,
+.story-slides {
+  position: relative;
+}
+
+.story-slide {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(460px, 72svh, 850px);
+  overflow: hidden;
+  background: var(--story-color);
+}
+
+.story-slide::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #0c221de8, #102a216b 64%, #0c221da8),
+    linear-gradient(0deg, #0a201be0, transparent 32%);
+  content: "";
+  pointer-events: none;
+}
+
+.story-photograph {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.story-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story-sunlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 75% 16%, #f5b86185, transparent 52%);
+  opacity: .35;
+  pointer-events: none;
+}
+
+.story-scene-inner {
+  position: relative;
+  padding-block: 50px 78px;
+}
+
+.story-words {
+  max-width: 58rem;
+}
+
+.story-eyebrow,
+.story-scroll-cue {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: var(--story-gold);
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.story-slide :is(h1, h2) {
+  margin: 0;
+  max-width: 23ch;
+  font-size: clamp(2.4rem, 4.5vw, 4.4rem);
+  font-weight: 750;
+  line-height: 1.14;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px #09201850;
+}
+
+.municipal-home[lang="en"] .story-slide :is(h1, h2) {
+  letter-spacing: -.045em;
+}
+
+.story-tagline {
+  margin: 16px 0 0;
+  color: var(--story-gold);
+  font-size: clamp(1.26rem, 2.8vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.24;
+}
+
+.story-description {
+  margin: 12px 0 0;
+  max-width: 42ch;
+  color: #f3f0e7;
+  font-size: clamp(1rem, 1.65vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.story-scroll-cue {
+  display: none;
+  margin: 18px 0 0;
+  color: #fff;
+  font-weight: 500;
+}
+
+.story-final-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.story-about-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1px solid #fff5dd66;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.story-about-link:hover {
+  background: #fff5dd24;
+}
+
+.malshiras-story :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.story-slide-development .story-scene-inner,
+.story-slide-services .story-scene-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.story-slide-services {
+  background: radial-gradient(ellipse at 65% 15%, #287452, transparent 68%), #103b28;
+}
+
+.story-slide-services::after {
+  background: linear-gradient(90deg, #0c221dec, #0c221d9c 44%, #0c221d3d),
+    linear-gradient(0deg, #0a201bc7, transparent 40%);
+}
+
+.story-slide-welcome::after {
+  background: linear-gradient(90deg, #152719ec, #192b206b 58%, #1c302594),
+    radial-gradient(ellipse at 63% 18%, #e6a65b88, transparent 57%),
+    linear-gradient(0deg, #12231bd9, transparent 45%);
+}
+
+.story-montage {
+  position: relative;
+  align-self: end;
+  justify-self: end;
+  width: min(100%, 375px);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #e8f4e47d;
+  border-radius: 9px;
+  background: #174d35;
+}
+
+.story-montage img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 15 / 10;
+  object-fit: cover;
+}
+
+.story-municipal-mark {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 15px;
+  place-items: center;
+  border: 1px solid #ffe1b68c;
+  border-radius: 50%;
+  background: #103b28ce;
+  color: var(--story-gold);
+}
+
+.story-service-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-service-links a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 53px;
+  height: 100%;
+  padding: 9px 11px;
+  border: 1px solid #f1e8d87d;
+  border-radius: 6px;
+  background: #fff8e9;
+  color: #174d35;
+  font-size: .93rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.story-service-links a:hover {
+  background: #ffe1a9;
+}
+
+.story-service-links svg {
+  flex: none;
+}
+
+.story-final-actions {
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.malshiras-story[data-enhanced] {
+  height: calc(var(--story-frame) + var(--story-scroll));
+}
+
+[data-enhanced] .story-stage {
+  position: sticky;
+  top: var(--story-header-height);
+  height: var(--story-frame);
+  overflow: hidden;
+}
+
+[data-enhanced] .story-slides,
+[data-enhanced] .story-slide {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+[data-enhanced] .story-slide:not([data-ready]) picture {
+  display: none;
+}
+
+[data-enhanced] .story-scene-inner {
+  padding-block: 26px 48px;
+}
+
+[data-enhanced] .story-scroll-cue {
+  display: flex;
+}
+
+@media (max-width: 1000px) {
+  .story-slide-development .story-scene-inner,
+  .story-slide-services .story-scene-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+    gap: 14px;
+  }
+
+  .story-slide-services h2 {
+    font-size: clamp(2rem, 4.5vw, 4.2rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .malshiras-story {
+    --story-scroll: 350svh;
+  }
+
+  .story-slide::after {
+    background: linear-gradient(90deg, #0a231dd9, #0a231d73 75%),
+      linear-gradient(0deg, #0b241be8, #102a2149 69%);
+  }
+
+  .story-slide :is(h1, h2) {
+    font-size: clamp(2.05rem, 7vw, 3.6rem);
+  }
+
+  .story-slide-development .story-scene-inner,
+  .story-slide-services .story-scene-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .story-montage {
+    justify-self: start;
+    width: min(100%, 245px);
+  }
+
+  .story-montage img {
+    aspect-ratio: 21 / 8;
+  }
+
+  .story-municipal-mark {
+    width: 47px;
+    height: 47px;
+    margin-bottom: 10px;
+  }
+
+  .story-municipal-mark svg {
+    width: 24px;
+  }
+
+}
+
+@media (max-width: 420px) {
+  .story-slide-services h2 {
+    font-size: clamp(1.9rem, 7.5vw, 2.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.malshiras-story) {
+    scroll-behavior: auto;
+  }
+}
