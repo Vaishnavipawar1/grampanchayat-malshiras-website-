@@ -1,5 +1,8 @@
 import { BriefcaseBusiness, ClipboardList, ExternalLink, Megaphone } from "lucide-react";
 import { purandarSource } from "../lib/malshiras";
+import { usePublicNotices } from "../hooks/use-municipal-content";
+import { MunicipalEntryList } from "./MunicipalRecords";
+import { noticeAnchor } from "../lib/municipal-content";
 
 const categories = [
   {
@@ -23,6 +26,7 @@ export const noticeAnchors = categories.map(({ id }) => id);
 
 export function NoticeBoard({ lang }: { lang: "mr" | "en" }) {
   const mr = lang === "mr";
+  const { data, isError, isPending } = usePublicNotices();
 
   return (
     <section className="page-module notice-board" aria-labelledby="notice-board-title">
@@ -40,17 +44,21 @@ export function NoticeBoard({ lang }: { lang: "mr" | "en" }) {
         ))}
       </nav>
       <div>
-        {categories.map(({ id, [lang]: category }) => (
-          <section className="notice-board__panel" key={id} id={id} tabIndex={-1} aria-labelledby={`${id}-heading`}>
-            <div>
-              <h3 id={`${id}-heading`}>{category.name}</h3>
-              <p>{category.empty}</p>
-            </div>
-            <a className="notice-board__district" href={`https://pune.gov.in/${mr ? "" : "en/"}notice_category/${category.path}/`}>
-              {category.district}<ExternalLink size={16} aria-hidden="true" />
-            </a>
-          </section>
-        ))}
+        {categories.map(({ id, [lang]: category }) => {
+          const entries = (data ?? []).filter(({ detail }) => noticeAnchor(detail) === id);
+          const message = isError
+            ? (mr ? "सूचना लोड करता आल्या नाहीत." : "Could not load notices.")
+            : isPending ? (mr ? "सूचना लोड होत आहेत…" : "Loading notices…") : category.empty;
+          return (
+            <section className="notice-board__panel" key={id} id={id} tabIndex={-1} aria-labelledby={`${id}-heading`}>
+              <div><h3 id={`${id}-heading`}>{category.name}</h3>{!entries.length && <p>{message}</p>}</div>
+              <a className="notice-board__district" href={`https://pune.gov.in/${mr ? "" : "en/"}notice_category/${category.path}/`}>
+                {category.district}<ExternalLink size={16} aria-hidden="true" />
+              </a>
+              <MunicipalEntryList entries={entries} lang={lang} type="notice" />
+            </section>
+          );
+        })}
       </div>
       <a className="notice-board__source" href={purandarSource}>
         {mr ? "पंचायत समिती पुरंदर" : "Purandar Panchayat Samiti"}<ExternalLink size={14} aria-hidden="true" />

@@ -12,10 +12,13 @@ import { MalshirasScrollStory } from "../components/MalshirasScrollStory";
 import { MunicipalFooter } from "../components/MunicipalFooter";
 import { MunicipalHeader } from "../components/MunicipalHeader";
 import { MunicipalOfficials } from "../components/MunicipalOfficials";
+import { VillageProgress } from "../components/VillageProgress";
+import { entryTitle } from "../components/MunicipalRecords";
+import { usePublicNotices, usePublicVillage } from "../hooks/use-municipal-content";
+import { noticeAnchor } from "../lib/municipal-content";
 import { useMunicipalLanguage } from "../hooks/use-municipal-language";
-import { malshirasAddress } from "../lib/malshiras";
+import { aapleSarkar, censusSource, malshirasAddress, malshirasCodes, villageCensus } from "../lib/malshiras";
 
-const censusSource = "https://censusindia.gov.in/nada/index.php/catalog/821/download/2930/DH_2011_2725_PART_B_DCHB_PUNE.pdf#page=487";
 const templeHillSource = "https://commons.wikimedia.org/wiki/File:Bhuleshwar_Temple_Malsiras_Pune_longShot.jpg";
 const templeHillLicense = "https://creativecommons.org/licenses/by-sa/3.0/";
 
@@ -29,7 +32,7 @@ export const Route = createFileRoute("/")({
       { name: "robots", content: "index, follow" },
     ],
     links: [
-      { rel: "stylesheet", href: "/municipal-home.css?v=14" },
+      { rel: "stylesheet", href: "/municipal-home.css?v=15" },
       { rel: "stylesheet", href: "/malshiras-story.css?v=7" },
       { rel: "preload", as: "image", href: storyCoverDesktop, media: "(min-width: 768px)" },
       { rel: "preload", as: "image", href: storyCoverMobile, media: "(max-width: 767px)" },
@@ -51,7 +54,7 @@ const copy = {
     serviceItems: {
       birth: ["जन्म प्रमाणपत्र", "जन्म नोंदणी व दाखल्यासाठी मार्गदर्शन"],
       death: ["मृत्यू प्रमाणपत्र", "मृत्यू नोंदणी व दाखल्यासाठी मार्गदर्शन"],
-      tax: ["कर व शुल्क", "मालमत्ता कर आणि ग्रामपंचायतीचे शुल्क"],
+      tax: ["घरपट्टी व पाणीपट्टी", "देय रक्कम आणि UPI पेमेंट"],
       permissions: ["परवाने व बांधकाम", "व्यापार परवाने आणि बांधकाम परवानगी"],
       water: ["पाणी व स्वच्छता", "पाणीपुरवठा आणि स्वच्छता सेवा"],
       status: ["अर्जाची स्थिती", "अर्जाबाबत चौकशी करण्याची माहिती"],
@@ -84,9 +87,9 @@ const copy = {
     about: "माळशिरसची ओळख",
     story: "माळशिरस हे पुणे जिल्ह्यातील पुरंदर तालुक्यातील गाव आहे. माळशिरस ग्रामपंचायत पंचायत समिती पुरंदरच्या कार्यक्षेत्रात येते.",
     heritage: "गावाजवळच्या टेकडीवर श्री क्षेत्र भुलेश्वर हे शिवमंदिर आहे. मंदिरातील दगडी कोरीवकाम आणि शिल्पे हा गावाच्या सांस्कृतिक वारशाचा भाग आहे.",
-    facts: [["जिल्हा", "पुणे"], ["तालुका", "पुरंदर"], ["ग्रामपंचायत कोड", "१८६४३५"]],
+    facts: [["जिल्हा", "पुणे"], ["तालुका", "पुरंदर"]],
+    panchayatCode: "ग्रामपंचायत कोड",
     populationLabel: "लोकसंख्या · जनगणना २०११",
-    population: "३,५७१",
     aboutLink: "माळशिरसबद्दल अधिक",
     photoCredits: "छायाचित्रांचे श्रेय",
     contact: "ग्रामपंचायत कार्यालयाशी संपर्क",
@@ -105,7 +108,7 @@ const copy = {
     serviceItems: {
       birth: ["Birth certificate", "Guidance on birth registration and certificates"],
       death: ["Death certificate", "Guidance on death registration and certificates"],
-      tax: ["Taxes & fees", "Property tax and municipal fees"],
+      tax: ["Property and water tax", "Check dues and pay by UPI"],
       permissions: ["Licences & building", "Trade licences and building permissions"],
       water: ["Water & sanitation", "Water supply and sanitation services"],
       status: ["Application status", "Find out how to enquire about an application"],
@@ -138,9 +141,9 @@ const copy = {
     about: "About Malshiras",
     story: "Malshiras is a village in Purandar taluka, Pune district. Its Gram Panchayat falls within the area served by the Purandar Panchayat Samiti.",
     heritage: "Shri Kshetra Bhuleshwar, a Shiva temple on a hill near the village, is known for its stone carvings and sculptures.",
-    facts: [["District", "Pune"], ["Taluka", "Purandar"], ["Gram Panchayat code", "186435"]],
+    facts: [["District", "Pune"], ["Taluka", "Purandar"]],
+    panchayatCode: "Gram Panchayat code",
     populationLabel: "Population · 2011 Census",
-    population: "3,571",
     aboutLink: "More about Malshiras",
     photoCredits: "Photo credits",
     contact: "Contact the Gram Panchayat office",
@@ -163,7 +166,7 @@ const information = [
   { id: "schemes", href: "/schemes", Icon: WalletCards },
 ] as const;
 const governmentPortals = [
-  { id: "services", href: "https://aaplesarkar.mahaonline.gov.in/", Icon: Globe },
+  { id: "services", href: aapleSarkar, Icon: Globe },
   { id: "grievances", href: "https://grievances.maharashtra.gov.in/", Icon: MessageSquareText },
 ] as const;
 const developmentLinks = [
@@ -174,7 +177,10 @@ const developmentLinks = [
 
 function Home() {
   const [lang, switchLanguage] = useMunicipalLanguage();
+  const village = usePublicVillage();
+  const notices = usePublicNotices();
   const t = copy[lang];
+  const locale = lang === "mr" ? "mr-IN" : "en-IN";
 
   return (
     <div className="municipal-site municipal-home" lang={lang}>
@@ -186,6 +192,8 @@ function Home() {
         <MalshirasScrollStory lang={lang} />
 
         <MunicipalOfficials lang={lang} />
+
+        <VillageProgress lang={lang} data={village} />
 
         <section id="about-town" className="home-about-band" aria-labelledby="about-title" tabIndex={-1}>
           <div className="site-container home-about">
@@ -201,12 +209,14 @@ function Home() {
                 {t.facts.map(([label, value]) => (
                   <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
                 ))}
+                <div><dt>{t.panchayatCode}</dt><dd>{malshirasCodes.panchayat.toLocaleString(locale, { useGrouping: false })}</dd></div>
                 <div>
-                  <dt><a href={censusSource}>{t.populationLabel}</a></dt>
-                  <dd>{t.population}</dd>
+                  <dt><a href={village ? "/ideal-dashboard" : censusSource}>{village ? villageCensus.population[lang] : t.populationLabel}</a></dt>
+                  <dd>{(village?.profile.population ?? villageCensus.population.value).toLocaleString(locale)}</dd>
                 </div>
               </dl>
               <a className="home-link" href="/about">{t.aboutLink}<ArrowRight size={17} /></a>
+              <a className="home-photo-credits" href="/village-directory">{lang === "mr" ? "गावाची निर्देशिका" : "Village directory"}</a>
               <a className="home-photo-credits" href="/about#photo-credits">{t.photoCredits}</a>
             </div>
           </div>
@@ -239,8 +249,13 @@ function Home() {
               <h2 id="notices-title">{t.notices}</h2>
             </header>
             <div className="home-notice-body">
-              <p className="home-notice-status"><CalendarDays size={19} />{t.noNotices}</p>
+              {!notices.data?.length && <p className="home-notice-status"><CalendarDays size={19} />{notices.isError
+                ? (lang === "mr" ? "सूचना लोड करता आल्या नाहीत." : "Could not load notices.")
+                : notices.isPending ? (lang === "mr" ? "सूचना लोड होत आहेत…" : "Loading notices…") : t.noNotices}</p>}
               <ul>
+                {notices.data?.slice(0, 3).map((notice) => (
+                  <li key={notice.id}><a href={`/notices#${noticeAnchor(notice.detail)}`}>{entryTitle(notice, lang)}<ArrowUpRight size={16} /></a></li>
+                ))}
                 {t.noticeItems.map((label, index) => (
                   <li key={label}>
                     <a href={`/notices#${noticeAnchors[index]}`}>{label}<ArrowUpRight size={16} /></a>

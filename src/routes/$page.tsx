@@ -4,20 +4,27 @@ import { useState } from "react";
 import { MunicipalFooter } from "../components/MunicipalFooter";
 import { MunicipalHeader } from "../components/MunicipalHeader";
 import { MalshirasFacts } from "../components/MalshirasFacts";
+import { FeedbackForm } from "../components/MunicipalFeedback";
+import { TaxPayments } from "../components/TaxPayments";
+import { MunicipalDirectory, MunicipalRecords, VillageDashboard } from "../components/MunicipalRecords";
 import { StoryPhotoCredits } from "../components/MalshirasScrollStory";
 import { useMunicipalLanguage } from "../hooks/use-municipal-language";
 import { malshirasAddress } from "../lib/malshiras";
+import { getMunicipalSection } from "../lib/municipal-sections";
+import { usePublicEntries } from "../hooks/use-municipal-content";
 
 export const Route = createFileRoute("/$page")({
   component: ContentPage,
   head: ({ params }) => {
+    const section = getMunicipalSection(params.page);
     const [marathi] = (content[params.page] ?? fallback).mr;
     const [english, , description] = (content[params.page] ?? fallback).en;
     return {
       meta: [
-        { title: `${marathi} | ${english} | Malshiras Gram Panchayat` },
-        { name: "description", content: description },
+        { title: `${section?.mr ?? marathi} | ${section?.en ?? english} | Malshiras Gram Panchayat` },
+        { name: "description", content: section && !content[params.page] ? `${section.en} · Malshiras Gram Panchayat` : description },
       ],
+      links: params.page === "ideal-dashboard" ? [{ rel: "stylesheet", href: "/municipal-home.css?v=15" }] : [],
     };
   },
 });
@@ -27,23 +34,24 @@ const content: Record<string, { mr: [string,string,string]; en: [string,string,s
   history:{mr:["माळशिरसचा इतिहास","भुलेश्वरचा वारसा","श्री क्षेत्र भुलेश्वर मंदिर हा माळशिरसचा सांस्कृतिक वारसा आहे. पुणे जिल्हा परिषदेने पुरंदर तालुक्याच्या परिचयात मंदिराचा उल्लेख केला आहे."],en:["History of Malshiras","The heritage of Bhuleshwar","Shri Kshetra Bhuleshwar Temple is a cultural landmark in Malshiras. Pune Zilla Parishad includes it in its overview of Purandar taluka."]},
   geography:{mr:["भौगोलिक माहिती","पुरंदर तालुक्यातील माळशिरस","माळशिरस हे महाराष्ट्रातील पुणे जिल्ह्याच्या पुरंदर तालुक्यात आहे. प्रभाग नकाशा आणि स्थानिक सीमा अधिकृतरीत्या उपलब्ध झाल्यावर येथे जोडल्या जातील."],en:["Geography","Malshiras in Purandar taluka","Malshiras is in Purandar taluka, Pune district, Maharashtra. Official ward maps and Gram Panchayat boundaries will be added when published."]},
   mission:{mr:["दृष्टी व ध्येय","नागरिक केंद्रित स्थानिक प्रशासन","स्वच्छता, मूलभूत नागरी सुविधा, पारदर्शक सेवा आणि नागरिकांचा सहभाग यांना प्राधान्य देणारे स्थानिक प्रशासन उभारणे हे या पोर्टलचे माहितीपर उद्दिष्ट आहे. हे ग्रामपंचायतीने मंजूर केलेले अधिकृत ध्येयवाक्य नाही."],en:["Vision & mission","Resident-centred local administration","This portal’s informational aim is to support local administration that prioritises sanitation, essential civic amenities, transparent services and citizen participation. This is not an officially adopted Gram Panchayat mission statement."]},
-  administration:{ mr:["प्रशासन","नागरिकांच्या सेवेसाठी प्रशासन","ग्रामपंचायतीमधील पदाधिकारी, अधिकारी आणि विभागांची सत्यापित माहिती येथे प्रकाशित केली जाईल. सध्या अधिकृत तपशील उपलब्ध नाहीत."],en:["Administration","Local administration at your service","Verified information about Gram Panchayat representatives, officers and departments will be published here. Official details are not available at this time."] },
-  "ward-information":{mr:["प्रभाग माहिती","प्रभागनिहाय सेवा","प्रभाग सीमा, क्रमांक आणि प्रभागनिहाय प्रतिनिधींची पडताळलेली माहिती ग्रामपंचायतीकडून प्रकाशित झाल्यावर येथे दिली जाईल."],en:["Ward information","Services by ward","Verified ward boundaries, numbers and ward representative information will be added when published by the Gram Panchayat."]},
-  services:{mr:["नागरिक सेवा","नागरी सेवांची माहिती","मालमत्ता कर, जन्म-मृत्यू नोंदणी, तक्रारी आणि इतर नागरी सेवांबाबत अधिकृत प्रक्रिया प्रकाशित झाल्यावर येथे उपलब्ध होतील. अधिकृत ऑनलाइन सेवा सध्या जोडलेली नाही."],en:["Citizen services","Information on civic services","Official processes for property tax, birth and death registration, grievances and other municipal services will be published here when available. Verified online services are not currently connected."]},
+  administration:{ mr:["प्रशासन","माळशिरस ग्रामपंचायत प्रशासन","ई-ग्रामस्वराजच्या नोंदीतील सरपंच, उपसरपंच आणि ग्रामपंचायत सचिव यांची माहिती."],en:["Administration","Malshiras Gram Panchayat administration","Find the Sarpanch, Deputy Sarpanch and Gram Panchayat Secretary listed in eGramSwaraj."] },
+  "ward-information":{mr:["प्रभाग माहिती","माळशिरसचे प्रभाग","माळशिरसच्या प्रभागांतील ई-ग्रामस्वराजवर नोंदलेले प्रतिनिधी पहा."],en:["Ward information","Malshiras wards","Find the ward representatives for Malshiras listed in eGramSwaraj."]},
+  services:{mr:["नागरिक सेवा","नागरी सेवांची माहिती","ग्रामपंचायतीच्या सेवांचे मार्गदर्शन, कार्यालयीन संपर्क आणि आपले सरकारच्या दाखला सेवांचे दुवे येथे मिळतील."],en:["Citizen services","Information on civic services","Find Gram Panchayat service guides, office contacts and links to Aaple Sarkar certificate services."]},
   development:{mr:["विकास","गावाचा विकास आणि पायाभूत सुविधा","ग्रामपंचायतीचे अधिकृत विकास प्रकल्प, निविदा आणि प्रगतीविषयक माहिती प्रकाशित झाल्यावर येथे दिली जाईल."],en:["Development","Village development and infrastructure","Official Gram Panchayat projects, tenders and progress updates will be shared here when published."]},
   projects:{mr:["विकास प्रकल्प","अधिकृत प्रकल्प माहिती","मंजूर, सुरू आणि पूर्ण झालेल्या प्रकल्पांची माहिती, खर्च व प्रगती अहवाल ग्रामपंचायतीकडून अधिकृतरीत्या प्रसिद्ध झाल्यावर येथे दिले जातील."],en:["Development projects","Official project information","Approved, ongoing and completed project details, expenditure and progress reports will be listed here when officially published by the Gram Panchayat."]},
-  schemes:{mr:["शासकीय योजना","नागरिकांसाठी शासकीय योजना","केंद्र व महाराष्ट्र शासनाच्या ग्रामीण योजनांची माहिती, पात्रता आणि अधिकृत अर्ज दुवे पडताळणीनंतर येथे दिले जातील."],en:["Government schemes","Schemes for residents","Information on rural schemes from the central and Maharashtra governments, eligibility and official application links will be listed here after verification."]},
+  schemes:{mr:["शासकीय योजना","नागरिकांसाठी शासकीय योजना","ग्रामीण घरकुल योजना आणि पात्रतेनुसार इतर शासकीय योजना शोधण्यासाठी अधिकृत दुवे."],en:["Government schemes","Schemes for residents","Official links to rural housing programmes and tools for finding schemes by eligibility."]},
   notices:{mr:["सूचना व बातम्या","ग्रामपंचायत सूचना","माळशिरस ग्रामपंचायतीच्या सूचना आणि पुणे जिल्हा प्रशासनाचे संबंधित दुवे."],en:["Notices & news","Gram Panchayat notices","Notices from Malshiras Gram Panchayat and related links from Pune district administration."]},
-  contact:{mr:["संपर्क","आमच्याशी संपर्क साधा","माळशिरस ग्रामपंचायतीचे ठिकाण आणि पंचायत समिती पुरंदरचा अधिकृत दुवा खाली दिला आहे."],en:["Contact","Get in touch","Find the location of Malshiras Gram Panchayat and the official Purandar Panchayat Samiti page below."]},
+  contact:{mr:["संपर्क","आमच्याशी संपर्क साधा","माळशिरस ग्रामपंचायत कार्यालयाचा पत्ता आणि पंचायत समिती पुरंदरच्या गट विकास अधिकारी कार्यालयाचा संपर्क."],en:["Contact","Get in touch","Find the Malshiras Gram Panchayat office address and contact details for the Purandar Block Development Officer’s office."]},
   "birth-certificate":{mr:["जन्म प्रमाणपत्र","जन्म नोंदणी आणि प्रमाणपत्र","जन्म नोंदणी व प्रमाणपत्रासाठी कार्यालयाशी कसा संपर्क साधायचा आणि कोणते तपशील विचारले जाऊ शकतात, याची माहिती खाली दिली आहे."],en:["Birth certificate","Birth registration and certificate","Find out how to contact the office about birth registration and which details it may request."]},
-  "death-certificate":{mr:["मृत्यू प्रमाणपत्र","मृत्यू नोंद व दाखला","मृत्यू नोंदणी आणि प्रमाणपत्रासाठीची अधिकृत प्रक्रिया, कागदपत्रे व शुल्क ग्रामपंचायत कार्यालयाकडून निश्चित करून येथे दिली जातील."],en:["Death certificate","Death registration and certificate","The official process, documents and fees for death registration and certificates will be published after confirmation with the Gram Panchayat office."]},
-  "marriage-registration":{mr:["विवाह नोंदणी","विवाह नोंदणी सेवा","विवाह नोंदणीसाठी कोणती स्थानिक संस्था सक्षम आहे आणि अर्जाची प्रक्रिया काय आहे, याची पुष्टी झाल्यावर अधिकृत माहिती येथे दिली जाईल."],en:["Marriage registration","Marriage registration service","Official information will be added after confirming which local authority handles the registration and what application process applies."]},
-  tax:{mr:["कर व शुल्क","मालमत्ता कर आणि शुल्क","कर भरण्यासाठी पडताळलेला अधिकृत ऑनलाइन दुवा सध्या उपलब्ध नाही. अधिकृत माहिती मिळेपर्यंत कृपया अनधिकृत माध्यमातून देयक भरू नका."],en:["Taxes & fees","Property tax and fees","A verified official online payment link is not currently available. Please wait for official information before making a payment through any online service."]},
+  "death-certificate":{mr:["मृत्यू प्रमाणपत्र","मृत्यू नोंद व दाखला","मृत्यूची नोंद झाल्यानंतर दाखला मिळवण्यासाठी शासकीय सेवा वापरा."],en:["Death certificate","Death registration and certificate","Use the government certificate service once the death has been registered."]},
+  "marriage-registration":{mr:["विवाह नोंदणी","विवाह नोंद व दाखला","विवाहाची नोंद झाल्यानंतर दाखला मिळवण्यासाठी शासकीय सेवा वापरा."],en:["Marriage registration","Marriage registration and certificate","Use the government certificate service once the marriage has been registered."]},
+  tax:{mr:["घरपट्टी व पाणीपट्टी","घरपट्टी व पाणीपट्टी",""],en:["Property and water tax","Property and water tax",""]},
   permissions:{mr:["परवाने व बांधकाम","व्यापार परवाने आणि बांधकाम परवानगी","अर्जाची प्रक्रिया व आवश्यक कागदपत्रे अधिकृतरीत्या निश्चित झाल्यावर येथे उपलब्ध होतील."],en:["Licences & building permissions","Trade licences and building permissions","Application steps and required documents will be available here when officially confirmed."]},
   "water-sanitation":{mr:["पाणी व स्वच्छता","नागरी सुविधा","पाणीपुरवठा, स्वच्छता आणि कचरा व्यवस्थापनाबाबतची माहिती आणि कार्यालयीन संपर्क तपशील उपलब्ध झाल्यावर येथे दिले जातील."],en:["Water & sanitation","Civic amenities","Information and office contacts for water supply, sanitation and waste management will be shared here when available."]},
   complaints:{mr:["तक्रार नोंदणी","नागरी तक्रार किंवा अभिप्राय पाठवा","हा फॉर्म सध्या स्थानिक पूर्वावलोकनासाठी आहे. तक्रारी पाठवणारी सुरक्षित शासकीय प्रणाली जोडलेली नाही; कृपया येथे वैयक्तिक किंवा संवेदनशील माहिती भरू नका."],en:["Grievances","Send a civic concern or feedback","This form is currently a local preview. A secure government system for receiving submissions is not connected; please do not enter personal or sensitive information here."]},
   "application-status":{mr:["अर्ज स्थिती","अर्जाची स्थिती तपासा","सुरक्षित अर्ज-स्थिती प्रणाली उपलब्ध झाल्यावर येथे जोडली जाईल."],en:["Application status","Check an application","A secure application tracking service will be connected here when available."]},
-  feedback:{mr:["अभिप्राय","आपले मत कळवा","हा फॉर्म सध्या पूर्वावलोकनापुरता आहे. सबमिशन साठवले किंवा ग्रामपंचायतीकडे पाठवले जात नाही."],en:["Feedback","Share your feedback","This form is currently a preview. Submissions are not stored or sent to the Gram Panchayat."]},
+  feedback:{mr:["अभिप्राय","आपले मत कळवा","ग्रामपंचायतीच्या कामकाजाबद्दल आपला अभिप्राय किंवा सूचना पाठवा."],en:["Feedback","Share your feedback","Send comments or suggestions about the Gram Panchayat’s work."]},
+  "village-directory":{mr:["गावाची निर्देशिका","गावाची निर्देशिका",""],en:["Village directory","Village directory",""]},
 };
 
 const relatedPages: Record<string, string[]> = {
@@ -73,29 +81,51 @@ const fallback = {
 function ContentPage() {
   const { page } = Route.useParams();
   const [lang, switchLang] = useMunicipalLanguage();
-  const [label, title, description] = (content[page] ?? fallback)[lang];
+  const section = getMunicipalSection(page === "projects" ? "development" : page);
+  const basePage = content[page];
+  const [label, title, description] = (basePage ?? fallback)[lang];
+  const pageTitle = !basePage && section ? section[lang] : title;
+  const crumb = !basePage && section ? section[lang] : label;
   const mr = lang === "mr";
-  const formPage = page === "complaints" || page === "feedback";
+  const isVillageArticle = ["about", "history", "geography", "mission"].includes(page);
+  const layout = page === "ward-information" ? "people"
+    : isVillageArticle ? "heritage"
+    : page === "services" ? "service"
+    : page === "village-directory" ? "index"
+    : section?.type ?? "standard";
 
   return (
     <div className="municipal-site municipal-interior" lang={lang}>
       <a className="skip-link" href="#main">{mr ? "मुख्य मजकुराकडे जा" : "Skip to main content"}</a>
       <MunicipalHeader lang={lang} onToggleLanguage={switchLang} />
-      <main id="main" tabIndex={-1} className={`inner-page inner-page-${page}`}>
+      <main id="main" tabIndex={-1} className={`inner-page inner-page-${page} municipal-layout-${layout}`}>
         <header className="inner-hero">
           <div className="site-container">
             <nav className="breadcrumbs" aria-label={mr ? "पृष्ठाचा मार्ग" : "Breadcrumb"}>
               <Link to="/">{mr ? "मुख्यपृष्ठ" : "Home"}</Link>
               <ChevronRight size={14} aria-hidden="true" />
-              <span aria-current="page">{label}</span>
+              <span aria-current="page">{crumb}</span>
             </nav>
-            <h1>{title}</h1>
+            <h1>{pageTitle}</h1>
           </div>
         </header>
         <div className={`site-container inner-content inner-content-${page}`}>
           <article className={`content-card content-card-${page}`}>
-            <p className="content-lead">{description}</p>
-            <MalshirasFacts page={page} lang={lang} />
+            {!isVillageArticle && (basePage || !section) && description && <p className="content-lead">{description}</p>}
+            {page === "village-directory" && <MunicipalDirectory lang={lang} />}
+            {section?.type === "village" && <VillageDashboard lang={lang} />}
+            {section?.type === "payment" && <TaxPayments section={section} lang={lang} />}
+            {page === "administration" ? <ManagedAdministration lang={lang} /> : basePage && page !== "village-directory" && page !== "feedback" && section?.type !== "payment" && <MalshirasFacts page={page} lang={lang} {...(isVillageArticle ? { intro: description } : {})} />}
+            {section && section.type !== "village" && section.type !== "notice" && section.type !== "payment" && page !== "administration" && (
+              <MunicipalRecords section={section} lang={lang} standalone={!basePage} />
+            )}
+            {page === "certificates" && (
+              <nav className="page-module local-service-grid" aria-label={mr ? "दाखला सेवा" : "Certificate services"}>
+                {["birth-certificate", "death-certificate", "marriage-registration"].map((slug) => (
+                  <a className="local-service-tile" href={`/${slug}`} key={slug}><strong>{content[slug]?.[lang][0]}</strong><ArrowRight size={16} aria-hidden="true" /></a>
+                ))}
+              </nav>
+            )}
             {page === "about" && <StoryPhotoCredits lang={lang} />}
             {page === "birth-certificate" && (
               <>
@@ -109,13 +139,26 @@ function ContentPage() {
                 {malshirasAddress[lang]}
               </div>
             )}
-            {formPage && <CitizenPreviewForm key={page} lang={lang} />}
+            {page === "complaints" && <CitizenPreviewForm lang={lang} />}
+            {page === "feedback" && <FeedbackForm lang={lang} />}
+            {page === "water-sanitation" && <a className="facts-source-link" href="/tax">{mr ? "पाणीपट्टीची देय रक्कम पहा" : "Check water tax dues"}<ArrowRight size={16} aria-hidden="true" /></a>}
           </article>
           <PageSidebar page={page} lang={lang} />
         </div>
       </main>
       <MunicipalFooter lang={lang} />
     </div>
+  );
+}
+
+function ManagedAdministration({ lang }: { lang: "mr" | "en" }) {
+  const section = getMunicipalSection("administration")!;
+  const { data } = usePublicEntries(section);
+  return (
+    <>
+      <MalshirasFacts page="administration" lang={lang} hasManagedRepresentatives={Boolean(data?.length)} />
+      <div id={data?.length ? "representatives" : undefined}><MunicipalRecords section={section} lang={lang} standalone={false} /></div>
+    </>
   );
 }
 
@@ -153,12 +196,12 @@ function BirthCertificateGuide({lang}:{lang:"mr"|"en"}){
  const mr=lang==="mr";
  const steps=mr?["नोंद उपलब्धतेसाठी ग्रामपंचायत कार्यालयाशी संपर्क साधा","कार्यालयाकडून आवश्यक कागदपत्रे व शुल्क तपासा","कार्यालयाने सांगितलेल्या पद्धतीने अर्ज सादर करा"]:["Contact the Gram Panchayat office to confirm the record is available","Ask the office to confirm required documents and any fee","Submit the application using the process provided by the office"];
  const details=mr?["बालकाचे नाव आणि जन्मतारीख","पालकांची नावे","जन्मस्थळ किंवा नोंदणी तपशील","अर्जदाराचा संपर्क आणि पत्ता"]:["Child's name and date of birth","Parent names","Place of birth or registration details","Applicant contact and address"];
- return <section className="certificate-guide"><div className="certificate-status"><span className="status-dot"/><div><strong>{mr?"ऑनलाइन अर्ज सेवा अद्याप उपलब्ध नाही":"Online application is not available here yet"}</strong><p>{mr?"हा माहितीपर नमुना आहे. कोणतीही वैयक्तिक माहिती मागवली किंवा पाठवली जात नाही.":"This is an information guide. It does not collect or submit personal information."}</p></div></div><h2>{mr?"अर्ज प्रक्रिया":"Application process"}</h2><ol className="certificate-steps">{steps.map((step,i)=><li key={step}><b>0{i+1}</b><span>{step}</span></li>)}</ol><h2>{mr?"कार्यालयाकडून विचारले जाऊ शकणारे तपशील":"Details the office may request"}</h2><div className="certificate-details">{details.map(item=><span key={item}><CheckCircle2 size={16}/>{item}</span>)}</div><p className="certificate-note">{mr?"कागदपत्रांची यादी, पात्रता, अर्ज शुल्क आणि वेळमर्यादा कार्यालयाकडून खात्री करून घ्या. या पोर्टलवर पेमेंटची सुविधा नाही.":"Confirm documents, eligibility, application fee and processing time with the office. This portal does not accept payments."}</p></section>;
+ return <section className="certificate-guide"><h2>{mr?"कार्यालयातून दाखला मिळवण्याची प्रक्रिया":"Requesting a certificate at the office"}</h2><ol className="certificate-steps">{steps.map((step,i)=><li key={step}><b>0{i+1}</b><span>{step}</span></li>)}</ol><h2>{mr?"कार्यालयाकडून विचारले जाऊ शकणारे तपशील":"Details the office may request"}</h2><div className="certificate-details">{details.map(item=><span key={item}><CheckCircle2 size={16}/>{item}</span>)}</div><p className="certificate-note">{mr?"कागदपत्रांची यादी आणि लागू शुल्क कार्यालयाकडून तपासा.":"Confirm the required documents and applicable fees with the office."}</p></section>;
 }
 
 function BirthCertificateFormPreview({lang}:{lang:"mr"|"en"}){
  const mr=lang==="mr";
- const fields=mr?[
+ const fields: [string, string, boolean][] = mr ? [
   ["आर्थिक वर्ष","text",true],["बालकाचे पूर्ण नाव","text",true],["जन्म दिनांक","date",true],["जन्म वेळ","time",true],
   ["वडिलांचे पूर्ण नाव","text",true],["आईचे पूर्ण नाव","text",true],["अर्जदाराचे नाव (English)","text",true],["अर्जदाराचे नाव (देवनागरी)","text",true],
   ["मोबाईल क्रमांक","tel",true],["ईमेल आयडी","email",false],["पत्रव्यवहाराचा पत्ता","text",true],
@@ -172,7 +215,7 @@ function BirthCertificateFormPreview({lang}:{lang:"mr"|"en"}){
 
 function PageSidebar({ page, lang }: { page: string; lang: "mr" | "en" }) {
   const mr = lang === "mr";
-  const pages = relatedPages[page] ?? ["services", "application-status", "contact"];
+  const pages = relatedPages[page] ?? (getMunicipalSection(page) ? ["village-directory", "services", "contact"] : ["services", "application-status", "contact"]);
 
   return (
     <aside className="content-aside">
@@ -180,7 +223,7 @@ function PageSidebar({ page, lang }: { page: string; lang: "mr" | "en" }) {
         <h2 id="related-pages">{mr ? "संबंधित दुवे" : "Related pages"}</h2>
         {pages.filter((slug) => slug !== page).map((slug) => (
           <Link to="/$page" params={{ page: slug }} key={slug}>
-            {content[slug][lang][0]}<ArrowRight size={16} />
+            {(content[slug] ?? fallback)[lang][0]}<ArrowRight size={16} />
           </Link>
         ))}
       </nav>

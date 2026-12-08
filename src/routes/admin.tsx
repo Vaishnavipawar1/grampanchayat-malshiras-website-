@@ -1,77 +1,230 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
-import { Activity, Bell, BookOpen, CheckCircle2, ChevronRight, ClipboardList, FileText, Home, Image, LayoutDashboard, LogOut, MessageSquareText, Plus, Search, Settings, ShieldCheck, Users } from "lucide-react";
-import landscape from "../assets/malshiras-story/07-purandar-landscape-1600.webp";
-import fields from "../assets/illustrative-regional-fields.jpg";
-import civicRoad from "../assets/illustrative-civic-road.jpg";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Session } from "@supabase/supabase-js";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Activity, Bell, CalendarDays, ClipboardList, Home, Image, Landmark, Languages, LayoutDashboard, LogOut, MapPin, MessageSquareText, ShieldCheck, Users, Wallet, type LucideIcon } from "lucide-react";
+import { FeedbackInbox } from "../components/MunicipalFeedback";
+import { AdminSectionEditor, AdminVillageEditor } from "../components/MunicipalAdminEditor";
+import { useMunicipalLanguage } from "../hooks/use-municipal-language";
+import { supabase } from "../integrations/supabase/client";
+import { editorContentKey, publicContentKey } from "../lib/municipal-content";
+import { endLocalDemo, localDemoAvailable, localDemoCredentials, localDemoSignedIn, startLocalDemo } from "../lib/local-municipal-demo";
+import { getMunicipalSection, municipalSections, type Language, type RecordType } from "../lib/municipal-sections";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [{ title: "Admin demo | Malshiras Gram Panchayat" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [{ title: "Administration | Malshiras Gram Panchayat" }, { name: "robots", content: "noindex, nofollow" }],
   }),
-  component: AdminDemo,
+  validateSearch: (search: Record<string, unknown>) => {
+    const slug = search["section"];
+    return { section: typeof slug === "string" && getMunicipalSection(slug) ? slug : undefined };
+  },
+  component: MunicipalAdmin,
 });
 
-const DEMO_USER = "admin@malshiras.demo";
-const DEMO_PASSWORD = "Malshiras@2026";
-type Section = "overview" | "notices" | "services" | "pages" | "editor" | "media" | "grievances" | "users" | "settings";
-type Notice = { id: number; title: string; category: string; date: string; status: "Draft" | "Published" };
+const icons: Record<RecordType, LucideIcon> = {
+  village: Landmark, directory: MapPin, people: Users, service: ClipboardList, notice: Bell,
+  project: Activity, gallery: Image, feedback: MessageSquareText, event: CalendarDays, finance: Wallet, payment: Wallet,
+};
 
-function AdminDemo(){
- const [loggedIn,setLoggedIn]=useState(false);
- const [username,setUsername]=useState("");
- const [password,setPassword]=useState("");
- const [error,setError]=useState("");
- const [section,setSection]=useState<Section>("overview");
- const [notices,setNotices]=useState<Notice[]>([
-  {id:1,title:"Demo: Public notice sample",category:"Public notice",date:"2026-11-20",status:"Draft"},
-  {id:2,title:"Demo: Tender listing sample",category:"Tender",date:"2026-11-18",status:"Draft"},
- ]);
- const [noticeTitle,setNoticeTitle]=useState("");
- const [search,setSearch]=useState("");
- const [savedPreview,setSavedPreview]=useState(false);
- const login=(e:FormEvent)=>{e.preventDefault();if(username===DEMO_USER&&password===DEMO_PASSWORD){setLoggedIn(true);setError("")}else setError("Login details do not match the demo credentials.")};
- const createNotice=(e:FormEvent)=>{e.preventDefault();if(!noticeTitle.trim())return;setNotices([{id:Date.now(),title:noticeTitle.trim(),category:"Public notice",date:new Date().toISOString().slice(0,10),status:"Draft"},...notices]);setNoticeTitle("")};
- const filtered=notices.filter(n=>n.title.toLowerCase().includes(search.toLowerCase()));
+function MunicipalAdmin() {
+  const [lang, toggleLanguage] = useMunicipalLanguage();
+  const mr = lang === "mr";
+  const { section: slug } = Route.useSearch();
+  const section = slug ? getMunicipalSection(slug) : undefined;
+  const title = section?.[lang] ?? (mr ? "डॅशबोर्ड" : "Dashboard");
+  const [session, setSession] = useState<Session | null | undefined>();
+  const [demo, setDemo] = useState(false);
+  const [demoAvailable, setDemoAvailable] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const previousUser = useRef<string | undefined>(undefined);
+  const client = useQueryClient();
 
- if(!loggedIn)return <main className="admin-login-page"><section className="admin-login-story"><a className="admin-brand" href="/"><span className="admin-emblem"><ShieldCheck/></span><span><strong>Malshiras Gram Panchayat</strong><small>Administration portal</small></span></a><div className="admin-story-copy"><span className="admin-eyebrow">CONTENT MANAGEMENT · DEMO</span><h1>Manage public information<br/>in one place.</h1><p>A local preview of the municipal content dashboard, built for reviewing the admin experience.</p><div className="admin-login-points"><span><CheckCircle2/>Bilingual content workspace</span><span><CheckCircle2/>Notices and service information</span><span><CheckCircle2/>Preview-only sample records</span></div></div><small className="admin-story-footer">Malshiras · Pune · Maharashtra</small></section><section className="admin-login-area"><div className="admin-login-card"><a className="admin-mobile-brand" href="/">← Malshiras Gram Panchayat</a><span className="admin-login-icon"><ShieldCheck/></span><span className="admin-eyebrow">DEMO ACCESS</span><h2>Sign in to admin</h2><p>Use the sample credentials below to open the preview dashboard.</p><form onSubmit={login} className="admin-login-form"><label>Username<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="Enter demo username" required/></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter demo password" required/></label>{error&&<p className="admin-login-error" role="alert">{error}</p>}<button className="admin-primary-button" type="submit">Sign in <ChevronRight size={17}/></button></form><div className="admin-demo-credentials"><strong>Demo credentials</strong><span>Username <code>{DEMO_USER}</code></span><span>Password <code>{DEMO_PASSWORD}</code></span></div><p className="admin-demo-warning">Demo only. No server authentication, saved changes, or real municipal records are connected.</p></div></section></main>;
+  useEffect(() => {
+    setDemoAvailable(localDemoAvailable());
+    setDemo(localDemoSignedIn());
+    try {
+      const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+        const nextUser = nextSession?.user.id;
+        if (previousUser.current && previousUser.current !== nextUser) {
+          client.removeQueries({ queryKey: editorContentKey });
+          client.removeQueries({ queryKey: ["municipal-editor-role", previousUser.current] });
+        }
+        previousUser.current = nextUser;
+        setSession(nextSession);
+      });
+      return () => data.subscription.unsubscribe();
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Authentication is unavailable.");
+      setSession(null);
+      return undefined;
+    }
+  }, [client]);
 
- const nav:[Section,string,typeof Home][]=[["overview","Overview",LayoutDashboard],["notices","Notices & tenders",Bell],["services","Citizen services",ClipboardList],["pages","Public pages",BookOpen],["editor","Bilingual editor",FileText],["media","Media library",Image],["grievances","Grievance inbox",MessageSquareText],["users","Admin users",Users],["settings","Settings",Settings]];
- const titles:Record<Section,string>={overview:"Overview",notices:"Notices & tenders",services:"Citizen services",pages:"Public pages",editor:"Bilingual editor",media:"Media library",grievances:"Grievance inbox",users:"Admin users",settings:"Settings"};
- return <main className="admin-app"><aside className="admin-sidebar"><a href="/" className="admin-brand"><span className="admin-emblem"><ShieldCheck/></span><span><strong>Malshiras GP</strong><small>Admin demo</small></span></a><div className="admin-sidebar-label">WORKSPACE</div><nav>{nav.map(([key,label,Icon])=><button key={key} className={section===key?"active":""} onClick={()=>{setSection(key);setSavedPreview(false)}}><Icon size={17}/>{label}{section===key&&<span className="admin-nav-indicator"/>}</button>)}</nav><div className="admin-sidebar-bottom"><div className="admin-user-avatar">DA</div><div><strong>Demo Admin</strong><small>Content editor</small></div><button onClick={()=>setLoggedIn(false)} aria-label="Log out"><LogOut size={16}/></button></div></aside><section className="admin-workspace"><header className="admin-topbar"><div><span>Malshiras Gram Panchayat</span><b>/</b><strong>{titles[section]}</strong></div><div className="admin-top-actions"><span className="admin-demo-badge"><span/>DEMO MODE</span><a href="/" aria-label="View public site"><Home size={17}/></a></div></header><div className="admin-main"><div className="admin-page-heading"><div><span className="admin-eyebrow">MONDAY · NOVEMBER 23, 2026</span><h1>{titles[section]}</h1><p>Manage and preview public-facing municipal information.</p></div>{section==="notices"&&<button className="admin-primary-button small" onClick={()=>document.getElementById("new-notice")?.focus()}><Plus size={16}/> Add notice</button>}</div>{section==="overview"&&<Overview onNavigate={setSection}/>}{section==="notices"&&<section className="admin-panel"><div className="admin-panel-heading"><div><h2>Notice register</h2><p>Sample records only. Changes stay in this browser session.</p></div><label className="admin-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search notices"/></label></div><form id="new-notice" className="admin-new-notice" onSubmit={createNotice}><label>New demo notice<input value={noticeTitle} onChange={e=>setNoticeTitle(e.target.value)} placeholder="Enter a sample notice title"/></label><button className="admin-primary-button small" type="submit"><Plus size={15}/> Add as draft</button></form><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Title</th><th>Category</th><th>Created</th><th>Status</th></tr></thead><tbody>{filtered.map(n=><tr key={n.id}><td><FileText size={16}/>{n.title}</td><td>{n.category}</td><td>{n.date}</td><td><span className="admin-status-pill">{n.status}</span></td></tr>)}</tbody></table></div></section>}{section==="services"&&<ServicePanel/>}{section==="pages"&&<PagePanel/>}{section==="editor"&&<ContentEditor saved={savedPreview} onSave={()=>setSavedPreview(true)}/>}{section==="media"&&<MediaLibrary/>}{section==="grievances"&&<GrievanceInbox/>}{section==="users"&&<UsersPanel/>}{section==="settings"&&<SettingsPanel/>}<p className="admin-footer-note"><Activity size={15}/>Demo dashboard · Data is not saved or sent to the municipal office.</p></div></section></main>;
+  const user = session?.user;
+  const role = useQuery({
+    queryKey: ["municipal-editor-role", user?.id],
+    enabled: Boolean(user) && !demo, retry: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", user!.id);
+      if (error) throw new Error(error.message);
+      return data.some(({ role }) => role === "super_admin" || role === "content_editor");
+    },
+  });
+
+  async function signOut() {
+    if (demo) {
+      endLocalDemo();
+      client.removeQueries({ queryKey: editorContentKey });
+      void client.invalidateQueries({ queryKey: publicContentKey });
+      setDemo(false);
+      return;
+    }
+    const { error } = await supabase.auth.signOut();
+    if (error) setAuthError(error.message);
+  }
+
+  if (!demo && ((session === undefined && !demoAvailable) || (session && role.isPending))) {
+    return <main className="admin-gate" lang={lang}><p role="status">{mr ? "प्रशासन पॅनेल उघडत आहे…" : "Opening administration…"}</p></main>;
+  }
+  if (!demo && !session) return <AdminLogin lang={lang} toggleLanguage={toggleLanguage} setupError={authError} onDemoLogin={() => {
+    client.removeQueries({ queryKey: editorContentKey });
+    void client.invalidateQueries({ queryKey: publicContentKey });
+    setDemo(true);
+  }} />;
+  if (!demo && !role.data) return (
+    <main className="admin-gate" lang={lang}>
+      <div className="admin-login-card">
+        <h1>{mr ? "प्रशासन प्रवेश" : "Administration access"}</h1>
+        <p role="alert">{role.error?.message ?? (mr ? "या खात्यासाठी सामग्री संपादनाची परवानगी नाही." : "This account does not have content editing permissions.")}</p>
+        {authError && <p role="alert">{authError}</p>}
+        <button className="admin-primary-button small" type="button" onClick={() => void signOut()}>{mr ? "बाहेर पडा" : "Sign out"}</button>
+      </div>
+    </main>
+  );
+
+  return (
+    <main className="admin-app municipal-admin" lang={lang}>
+      <aside className="admin-sidebar">
+        <Link to="/admin" search={{ section: undefined }} className="admin-brand">
+          <span className="admin-emblem"><ShieldCheck aria-hidden="true" /></span>
+          <span><strong>{mr ? "ग्रामपंचायत माळशिरस" : "Malshiras Gram Panchayat"}</strong><small>{mr ? "प्रशासन" : "Administration"}</small></span>
+        </Link>
+        <nav aria-label={mr ? "प्रशासन विभाग" : "Administration sections"}>
+          <Link to="/admin" search={{ section: undefined }} activeOptions={{ exact: true, explicitUndefined: true }} className={section ? "" : "active"} aria-current={section ? undefined : "page"}>
+            <LayoutDashboard size={17} aria-hidden="true" />{mr ? "डॅशबोर्ड" : "Dashboard"}
+          </Link>
+          {municipalSections.map((item) => {
+            const Icon = icons[item.type];
+            const active = item.slug === section?.slug;
+            return <Link to="/admin" search={{ section: item.slug }} key={item.slug} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
+              <Icon size={17} aria-hidden="true" />{item[lang]}
+            </Link>;
+          })}
+        </nav>
+      </aside>
+      <section className="admin-workspace">
+        <header className="admin-topbar">
+          <div><strong>{title}</strong></div>
+          <div className="admin-top-actions">
+            <button type="button" onClick={toggleLanguage} aria-label={mr ? "Switch to English" : "मराठी निवडा"}><Languages size={17} aria-hidden="true" />{mr ? "EN" : "मराठी"}</button>
+            <a href="/" aria-label={mr ? "सार्वजनिक वेबसाइट" : "Public website"}><Home size={17} /></a>
+            <button type="button" onClick={() => void signOut()} aria-label={mr ? "बाहेर पडा" : "Sign out"}><LogOut size={17} /></button>
+          </div>
+        </header>
+        <div className="admin-main">
+          <div className="admin-page-heading"><h1>{title}</h1></div>
+          {demo && <p className="admin-local-demo-banner">{mr ? "स्थानिक डेमो · बदल याच ब्राउझरमध्ये जतन होतात." : "Local demo · Changes are saved in this browser."}</p>}
+          {!demo && authError && <p className="admin-login-error" role="alert">{authError}</p>}
+          {!section ? <AdminOverview lang={lang} /> : section.type === "village" ? <AdminVillageEditor lang={lang} /> : (
+            <div className="municipal-admin-section" key={section.slug}>
+              {section.type === "feedback" && <FeedbackInbox lang={lang} />}
+              <AdminSectionEditor section={section} lang={lang} />
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
 }
 
-function Overview({onNavigate}:{onNavigate:(section:Section)=>void}){
- const cards:[[string,string,string,Section],...Array<[string,string,string,Section]>]=[["3","Content modules","Sample modules available","pages"],["2","Draft notices","Demo records","notices"],["8","Service links","Preview links","services"],["0","Live submissions","No backend connected","overview"]];
- return <><div className="admin-stat-grid">{cards.map(([value,label,note,section])=><button className="admin-stat-card" key={label} onClick={()=>onNavigate(section)}><span>{label}</span><strong>{value}</strong><small>{note}</small><ChevronRight size={16}/></button>)}</div><div className="admin-overview-grid"><section className="admin-panel"><div className="admin-panel-heading"><div><h2>Recent activity</h2><p>Example activity feed for the demo</p></div><Activity size={18}/></div><div className="admin-activity-row"><span className="activity-icon green"><FileText/></span><div><strong>Draft notice created</strong><small>Sample item · just now</small></div><span className="admin-status-pill">Demo</span></div><div className="admin-activity-row"><span className="activity-icon gold"><ClipboardList/></span><div><strong>Service directory previewed</strong><small>Sample activity · today</small></div><span className="admin-status-pill">Demo</span></div></section><section className="admin-panel admin-quick-panel"><div className="admin-panel-heading"><div><h2>Quick actions</h2><p>Open a demo workspace</p></div></div><button onClick={()=>onNavigate("notices")}><Plus/>Create a draft notice<ChevronRight/></button><button onClick={()=>onNavigate("services")}><ClipboardList/>Review service links<ChevronRight/></button><button onClick={()=>onNavigate("pages")}><BookOpen/>Browse public pages<ChevronRight/></button></section></div></>;
+function AdminOverview({ lang }: { lang: Language }) {
+  const featuredSections = municipalSections.filter(({ slug }) => ["ideal-dashboard", "notices", "development", "gallery"].includes(slug));
+  return (
+    <div className="admin-stat-grid">
+      {featuredSections.map((section) => {
+        const Icon = icons[section.type];
+        return <Link className="admin-stat-card" to="/admin" search={{ section: section.slug }} key={section.slug}>
+          <Icon size={24} aria-hidden="true" /><strong>{section[lang]}</strong>
+        </Link>;
+      })}
+    </div>
+  );
 }
 
-function ServicePanel(){
- const [enabled,setEnabled]=useState([true,true,true,true,true,true,true,true]);
- const items=["Birth certificate","Death certificate","Marriage registration","Grievance registration","Property tax information","Trade licence information","Water and sanitation","Application status"];
- return <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Service directory</h2><p>Display toggles are local demo controls only.</p></div></div><div className="admin-service-list">{items.map((item,i)=><div key={item}><span className="activity-icon green"><ClipboardList/></span><strong>{item}</strong><span className="admin-status-pill">{enabled[i]?"Shown":"Hidden"}</span><button className={`admin-toggle ${enabled[i]?"on":""}`} onClick={()=>setEnabled(enabled.map((v,n)=>n===i?!v:v))} aria-label={`Toggle ${item}`}><i/></button></div>)}</div></section>;
-}
+function AdminLogin({ lang, toggleLanguage, setupError, onDemoLogin }: { lang: Language; toggleLanguage: () => void; setupError: string; onDemoLogin: () => void }) {
+  const mr = lang === "mr";
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
-function PagePanel(){
- const pages=[["Home","/","Published preview"],["About Malshiras","/about","Published preview"],["Administration","/administration","Information pending"],["Citizen services","/services","Published preview"],["Development","/development","Information pending"],["Notices","/notices","No live notices"]];
- return <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Public page register</h2><p>Open a page to view its public preview.</p></div></div><div className="admin-page-list">{pages.map(([name,path,status])=><a href={path} key={path}><span className="activity-icon green"><BookOpen/></span><strong>{name}</strong><span>{status}</span><ChevronRight size={16}/></a>)}</div></section>;
-}
+  async function signIn(email: string, password: string) {
+    setPending(true);
+    setError("");
+    try {
+      if (startLocalDemo(email, password)) {
+        onDemoLogin();
+        return;
+      }
+      if (localDemoAvailable() && email.toLowerCase() === localDemoCredentials.email) {
+        setError(mr ? "खाली दिलेला डेमो पासवर्ड वापरा." : "Use the demo password shown below.");
+        return;
+      }
+      const response = await supabase.auth.signInWithPassword({ email, password });
+      if (response.error) throw response.error;
+      endLocalDemo();
+    } catch (error) {
+      const fallback = mr ? "प्रवेश करता आला नाही." : "Sign-in failed.";
+      const message = error instanceof Error ? error.message : fallback;
+      setError(message.includes("530") ? (mr ? "ऑनलाइन लॉगिन सध्या उपलब्ध नाही (530)." : "Online sign-in is currently unavailable (530).") : message);
+    } finally { setPending(false); }
+  }
 
-function UsersPanel(){return <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Demo access</h2><p>Sample role display. There are no real admin accounts.</p></div></div><div className="admin-user-row"><span className="admin-user-avatar">DA</span><div><strong>Demo Admin</strong><small>admin@malshiras.demo</small></div><span className="admin-status-pill">Content editor</span></div><div className="admin-permission-note"><ShieldCheck/>Authentication and role permissions are not connected to a server in this demo.</div></section>}
-function SettingsPanel(){return <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Portal settings</h2><p>Public identity settings shown for preview.</p></div></div><div className="admin-setting-grid"><div><small>Gram Panchayat name</small><strong>Malshiras Gram Panchayat</strong></div><div><small>District</small><strong>Pune</strong></div><div><small>Public contact</small><strong>To be verified</strong></div><div><small>Portal mode</small><strong>Preview only</strong></div></div></section>}
+  function login(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    void signIn(String(form.get("email")).trim(), String(form.get("password")));
+  }
 
-function ContentEditor({saved,onSave}:{saved:boolean;onSave:()=>void}){
- const [page,setPage]=useState("Home");const [titleMr,setTitleMr]=useState("नागरिक सहभागातून समृद्ध माळशिरस");const [titleEn,setTitleEn]=useState("A thriving Malshiras, built with its citizens");const [bodyMr,setBodyMr]=useState("माळशिरस ग्रामपंचायतीच्या अधिकृत नागरिक माहिती पोर्टलवर आपले स्वागत आहे.");const [bodyEn,setBodyEn]=useState("Welcome to the citizen information portal of Malshiras Gram Panchayat.");
- return <div className="admin-editor-layout"><section className="admin-panel admin-editor-panel"><div className="admin-panel-heading"><div><h2>Page content editor</h2><p>Edit Marathi and English preview content side by side.</p></div><span className="admin-status-pill">Unpublished draft</span></div><div className="admin-editor-form"><label>Select page<select value={page} onChange={e=>setPage(e.target.value)}><option>Home</option><option>About Malshiras</option><option>Citizen services</option><option>Development</option><option>Contact</option></select></label><div className="admin-editor-languages"><fieldset><legend>मराठी · Marathi</legend><label>Page title<input value={titleMr} onChange={e=>setTitleMr(e.target.value)}/></label><label>Introduction<textarea rows={5} value={bodyMr} onChange={e=>setBodyMr(e.target.value)}/></label></fieldset><fieldset><legend>English</legend><label>Page title<input value={titleEn} onChange={e=>setTitleEn(e.target.value)}/></label><label>Introduction<textarea rows={5} value={bodyEn} onChange={e=>setBodyEn(e.target.value)}/></label></fieldset></div><label className="admin-editor-image">Featured image<select><option>Purandar landscape</option><option>Illustrative regional fields</option><option>Illustrative civic road</option></select></label><div className="admin-editor-actions"><span>{saved?<><CheckCircle2 size={16}/>Preview draft updated in this session</>:"Changes remain a local preview"}</span><button className="admin-primary-button small" onClick={onSave}>Save preview draft</button></div></div></section><aside className="admin-editor-preview"><span className="admin-eyebrow">LIVE PREVIEW · DEMO</span><div className="editor-preview-image" style={{backgroundImage:`url(${landscape})`}}/><small>{page}</small><h2>{titleEn}</h2><p>{bodyEn}</p><span className="admin-status-pill">English preview</span><div className="editor-preview-marathi"><b>मराठी पूर्वावलोकन</b><strong>{titleMr}</strong><span>{bodyMr}</span></div></aside></div>;
-}
-
-function MediaLibrary(){
- const assets=[[landscape,"Purandar landscape","Purandar Fort area · Aryan Prajapati 18 · CC0"],[fields,"Regional fields","Illustrative · not verified Malshiras photography"],[civicRoad,"Civic road","Illustrative · not verified Malshiras photography"]] as const;
- return <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Media library</h2><p>Sample image assets used across the public site.</p></div><span className="admin-status-pill">3 demo assets</span></div><div className="admin-media-grid">{assets.map(([src,title,note])=><article key={title}><img src={src} alt={note}/><div><strong>{title}</strong><small>{note}</small></div></article>)}</div><div className="admin-permission-note"><Image size={17}/>Image upload is not connected. Replace illustrative images with approved municipal photos before launch.</div></section>;
-}
-
-function GrievanceInbox(){
- const initial=[{id:"D-1042",topic:"Streetlight maintenance",ward:"Sample ward",date:"2026-11-21",status:"Received"},{id:"D-1041",topic:"Water supply enquiry",ward:"Sample ward",date:"2026-11-19",status:"In review"},{id:"D-1040",topic:"Waste collection schedule",ward:"Sample ward",date:"2026-11-17",status:"Resolved"}];
- const [items,setItems]=useState(initial);
- return <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Grievance workflow preview</h2><p>All records below are invented demo entries. No resident data is connected.</p></div><span className="admin-status-pill">Sample data</span></div><div className="admin-table-wrap"><table className="admin-table grievance-table"><thead><tr><th>Reference</th><th>Subject</th><th>Ward</th><th>Received</th><th>Status</th></tr></thead><tbody>{items.map(item=><tr key={item.id}><td><strong>{item.id}</strong></td><td>{item.topic}</td><td>{item.ward}</td><td>{item.date}</td><td><select aria-label={`Update status for ${item.id}`} value={item.status} onChange={e=>setItems(items.map(row=>row.id===item.id?{...row,status:e.target.value}:row))}><option>Received</option><option>In review</option><option>Resolved</option></select></td></tr>)}</tbody></table></div><div className="admin-permission-note"><MessageSquareText size={17}/>Status changes are temporary and will reset when the demo session ends.</div></section>;
+  return (
+    <main className="admin-login-page" lang={lang}>
+      <section className="admin-login-story">
+        <a className="admin-brand" href="/"><span className="admin-emblem"><ShieldCheck /></span><span><strong>{mr ? "ग्रामपंचायत माळशिरस" : "Malshiras Gram Panchayat"}</strong><small>{mr ? "प्रशासन" : "Administration"}</small></span></a>
+        <div className="admin-story-copy"><h1>{mr ? "ग्रामपंचायत वेबसाइट व्यवस्थापन" : "Manage the Gram Panchayat website"}</h1></div>
+      </section>
+      <section className="admin-login-area">
+        <div className="admin-login-card">
+          <a className="admin-mobile-brand" href="/">{mr ? "ग्रामपंचायत माळशिरस" : "Malshiras Gram Panchayat"}</a>
+          <button type="button" className="admin-language-button" onClick={toggleLanguage}><Languages size={17} aria-hidden="true" />{mr ? "English" : "मराठी"}</button>
+          <h2>{mr ? "प्रशासन प्रवेश" : "Admin sign-in"}</h2>
+          <form onSubmit={login} className="admin-login-form">
+            <label>{mr ? "ईमेल" : "Email"}<input name="email" type="email" autoComplete="username" required /></label>
+            <label>{mr ? "पासवर्ड" : "Password"}<input name="password" type="password" autoComplete="current-password" required /></label>
+            {(error || setupError) && <p className="admin-login-error" role="alert">{error || setupError}</p>}
+            <button className="admin-primary-button" type="submit" disabled={pending}>{pending ? (mr ? "प्रवेश करत आहे…" : "Signing in…") : (mr ? "प्रवेश करा" : "Sign in")}</button>
+          </form>
+          {import.meta.env.DEV && localDemoAvailable() && (
+            <div className="admin-demo-credentials">
+              <strong>{mr ? "स्थानिक डेमो लॉगिन" : "Local demo login"}</strong>
+              <span>{mr ? "ईमेल" : "Email"} <code>{localDemoCredentials.email}</code></span>
+              <span>{mr ? "पासवर्ड" : "Password"} <code>{localDemoCredentials.password}</code></span>
+              <button className="admin-language-button" type="button" disabled={pending} onClick={() => void signIn(localDemoCredentials.email, localDemoCredentials.password)}>
+                {mr ? "डेमोने प्रवेश करा" : "Sign in to demo"}
+              </button>
+              <small>{mr ? "डेमोतील बदल याच ब्राउझरमध्ये जतन होतात." : "Demo changes are saved in this browser."}</small>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
 }

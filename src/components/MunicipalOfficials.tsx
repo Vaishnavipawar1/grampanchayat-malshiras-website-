@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+
 const department = {
   mr: "ग्रामविकास व पंचायतराज विभाग",
   en: "Rural Development and Panchayat Raj",
@@ -98,6 +100,10 @@ export function MunicipalOfficials({ lang }: { lang: Language }) {
           </ul>
         </section>
       </div>
+      <a className="home-link" href="/administration#representatives">
+        {mr ? "माळशिरस ग्रामपंचायतीचे पदाधिकारी" : "Malshiras Gram Panchayat officials"}
+        <ArrowRight size={17} aria-hidden="true" />
+      </a>
     </section>
   );
 }

@@ -207,3 +207,622 @@
     padding-block: 23px 27px;
   }
 }
+.public-data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 9px;
+  margin: 12px 0 0;
+}
+
+.public-data-grid > div,
+.public-data-block {
+  padding: 13px 15px;
+  border: 1px solid #dce6e6;
+  border-radius: 6px;
+  background: #f5f8fa;
+}
+
+.public-data-grid dt {
+  color: #4e6269;
+  font-size: .85rem;
+}
+
+.public-data-grid dd {
+  margin: 2px 0 0;
+  color: #102d3c;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.public-data-block {
+  margin-top: 12px;
+}
+
+.directory-records {
+  margin-top: 20px;
+  scroll-margin-top: 18px;
+}
+
+.directory-records > p {
+  margin-top: 10px;
+}
+
+.public-data-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 12px;
+}
+
+.public-data-sources .facts-source-link {
+  margin: 0;
+  font-size: .85rem;
+}
+
+.public-data-sources a:hover,
+.public-data-sources a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.scheme-list .scheme-link > span {
+  flex: 1;
+  color: #4e6269;
+  font-weight: 400;
+}
+
+.scheme-link strong,
+.scheme-link small {
+  display: block;
+}
+
+.scheme-link small {
+  max-width: none;
+  margin-top: 3px;
+  color: #4e6269;
+  font-size: .82rem;
+}
+
+.block-office,
+.contact-sources {
+  margin-inline: 18px;
+}
+
+.contact-sources {
+  margin-bottom: 15px;
+}
+
+.block-office h3 {
+  margin: 0;
+  color: #102d3c;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.public-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: #14574e;
+  font-size: .9rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.public-data-sources svg,
+.scheme-link > svg {
+  flex: none;
+}
+.municipal-entry-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.municipal-entry {
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid #dce6e6;
+  border-radius: 7px;
+  background: #f5f8fa;
+}
+
+.municipal-entry > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.municipal-entry-body {
+  padding: 13px 15px;
+}
+
+.municipal-entry-body h3 {
+  margin: 0;
+  color: #102d3c;
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.municipal-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin-top: 5px;
+  color: #4e6269;
+  font-size: .84rem;
+}
+
+.municipal-entry-meta :is(span, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.municipal-entry-text {
+  white-space: pre-wrap;
+}
+
+.notice-board__panel > .municipal-entry-list {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.municipal-home.directory-progress {
+  margin-top: 24px;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.municipal-home.directory-progress .site-container {
+  width: 100%;
+  padding-bottom: 0;
+}
+
+.citizen-form input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #bdcecf;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.citizen-form .feedback-consent {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+
+.municipal-interior :is(.municipal-layout-heritage, .municipal-layout-gallery, .municipal-layout-index) .inner-hero {
+  background: #edf4ef;
+  color: #102d3c;
+}
+
+.municipal-interior :is(.municipal-layout-heritage, .municipal-layout-gallery, .municipal-layout-index) .breadcrumbs {
+  color: #405f59;
+}
+
+.municipal-interior :is(.municipal-layout-people, .municipal-layout-event, .municipal-layout-finance) .inner-hero {
+  background: #102d3c;
+}
+
+.municipal-interior :is(.municipal-layout-people, .municipal-layout-gallery, .municipal-layout-index, .municipal-layout-village) .inner-content {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.municipal-interior :is(.municipal-layout-people, .municipal-layout-gallery, .municipal-layout-index, .municipal-layout-village) .content-aside nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.municipal-interior :is(.municipal-layout-people, .municipal-layout-gallery, .municipal-layout-index, .municipal-layout-village) .content-aside nav > :is(h2, a) {
+  margin: 0;
+  border: 0;
+}
+
+.village-editorial {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 36px);
+}
+
+.village-editorial-geography,
+.village-editorial-mission {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.village-editorial-services {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.village-photo {
+  min-width: 0;
+  margin: 0;
+}
+
+.village-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #e8f1ed;
+}
+
+.village-editorial-geography .village-photo img {
+  aspect-ratio: 2.6;
+}
+
+.village-photo figcaption {
+  margin-top: 7px;
+  color: #4e6269;
+  font-size: .81rem;
+  line-height: 1.45;
+}
+
+.village-photo figcaption a {
+  text-decoration: underline;
+  text-underline-offset: .13em;
+}
+
+.municipal-interior .village-editorial .village-editorial-lead {
+  margin: 0 0 16px;
+  color: #102d3c;
+  font-size: clamp(1.06rem, 2.2vw, 1.33rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.village-editorial-copy .about-location {
+  flex-wrap: wrap;
+}
+
+.village-editorial-copy .about-location .facts-source-link {
+  margin-left: 0;
+}
+
+.village-editorial-mission .village-editorial-copy {
+  padding: clamp(14px, 3vw, 32px);
+  border-radius: 8px;
+  background: #edf4ef;
+}
+
+.village-editorial-services .village-photo img {
+  aspect-ratio: 1;
+}
+
+.village-gallery-featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 15px;
+}
+
+.village-gallery-featured .village-photo img {
+  height: clamp(180px, 27vw, 345px);
+  aspect-ratio: auto;
+}
+
+.village-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.village-directory-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  padding: 12px;
+  border: 1px solid #dce6e6;
+  border-radius: 8px;
+  background: #fff;
+  color: #102d3c;
+}
+
+.village-directory-link:hover,
+.village-directory-link:focus-visible {
+  border-color: #6a9a8d;
+  background: #f1f7f4;
+}
+
+.village-directory-icon {
+  display: grid;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 8px;
+  background: #e8f3ee;
+  color: #14574e;
+}
+
+:is(.village-directory-event, .village-directory-gallery, .village-directory-finance) .village-directory-icon {
+  background: #f8efdf;
+  color: #75521b;
+}
+
+.municipal-empty-records {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 1px dashed #cbdedd;
+  border-radius: 8px;
+  background: #f5faf8;
+}
+
+.member-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 19px);
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dce6e6;
+  border-radius: 10px;
+  background: #fff;
+  color: #102d3c;
+  text-align: center;
+}
+
+.member-portrait {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  place-items: center;
+  background: #eaf3ee;
+  color: #4b746b;
+}
+
+.member-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.member-info {
+  padding: 13px 10px;
+}
+
+.member-info h3 {
+  margin: 0;
+  color: #102d3c;
+  font-size: 1.08rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.member-card .municipal-entry-meta {
+  justify-content: center;
+}
+
+.member-card :is(.member-role, .member-info p) {
+  color: #14574e;
+  font-weight: 650;
+}
+
+.municipal-entry-list-directory .municipal-entry {
+  display: grid;
+  grid-template-columns: minmax(110px, .72fr) minmax(0, 1.28fr);
+  align-items: center;
+  background: #fff;
+}
+
+.facility-visual {
+  display: grid;
+  height: 100%;
+  min-height: 118px;
+  place-items: center;
+  background: #edf5f1;
+}
+
+.facility-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 245px;
+  object-fit: cover;
+}
+
+.municipal-entry-list-service,
+.municipal-entry-list-project,
+.municipal-entry-list-gallery {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+}
+
+.municipal-entry-list-service .municipal-entry {
+  display: flex;
+  gap: 9px;
+  align-items: start;
+  padding: 12px;
+}
+
+.municipal-entry-list-service .municipal-entry-body {
+  padding: 0;
+}
+
+.municipal-entry-list-project .municipal-entry {
+  border-top: 3px solid #6d9d8f;
+}
+
+.entry-status {
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #e5f1ed;
+  color: #14574e;
+  font-weight: 650;
+}
+
+.entry-status-ongoing {
+  background: #fcf1db;
+  color: #75521b;
+}
+
+.municipal-entry-list-event {
+  border-inline-start: 2px solid #cde2db;
+  padding-inline-start: 12px;
+}
+
+.municipal-entry-list-event .municipal-entry {
+  display: grid;
+  grid-template-columns: minmax(80px, 105px) minmax(0, 1fr);
+  background: #fff;
+}
+
+.event-date {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: #edf4ef;
+  color: #14574e;
+  text-align: center;
+  font-size: .9rem;
+  font-weight: 750;
+}
+
+.municipal-finance-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+  border: 1px solid #dce6e6;
+  border-radius: 8px;
+}
+
+.municipal-finance {
+  width: 100%;
+  min-width: 390px;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.municipal-finance :is(td, th) {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e3edeb;
+  text-align: start;
+  vertical-align: top;
+}
+
+.municipal-finance thead {
+  background: #edf4ef;
+  color: #14574e;
+}
+
+.municipal-finance :is(td, th):last-child {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.municipal-finance tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.municipal-finance tbody tr:nth-child(even) {
+  background: #f6faf8;
+}
+
+@media (max-width: 850px) {
+  .village-directory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .village-editorial-services {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .village-editorial-services .village-photo img {
+    aspect-ratio: 16 / 8;
+  }
+}
+
+@media (max-width: 620px) {
+  .village-editorial,
+  .village-gallery-featured {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .member-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 390px) {
+  .village-directory-grid,
+  .member-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.tax-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.tax-payment-card {
+  min-width: 0;
+  padding: clamp(16px, 2.7vw, 26px);
+  border: 1px solid #dce6e6;
+  border-radius: 9px;
+  background: #f5faf7;
+}
+
+.tax-payment-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  margin-bottom: 10px;
+  border-radius: 7px;
+  background: #e2efe8;
+  color: #14574e;
+}
+
+.tax-payment-card .button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: 10px;
+  background: #14574e;
+}
+
+.tax-payment-qr {
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px;
+  margin-block: 14px;
+  background: #fff;
+  border: 1px solid #dce6e6;
+}
+
+.tax-payment-qr img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 660px) {
+  .tax-payment-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

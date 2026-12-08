@@ -10,9 +10,9 @@ const links = {
 const groups = {
   mr: [
     [],
-    [["माहिती", "/about"], ["इतिहास", "/history"], ["भौगोलिक माहिती", "/geography"], ["दृष्टी व ध्येय", "/mission"], ["प्रभाग माहिती", "/ward-information"]],
-    [["प्रशासन परिचय", "/administration"], ["लोकप्रतिनिधी", "/administration#representatives"], ["विभाग", "/administration#departments"], ["कर्मचारी निर्देशिका", "/administration"]],
-    [["सर्व नागरिक सेवा", "/services"], ["जन्म प्रमाणपत्र", "/birth-certificate"], ["मृत्यू प्रमाणपत्र", "/death-certificate"], ["विवाह नोंदणी", "/marriage-registration"], ["तक्रार नोंदणी", "/complaints"], ["अर्ज स्थिती", "/application-status"], ["कर व शुल्क", "/tax"]],
+    [["माहिती", "/about"], ["गावाची निर्देशिका", "/village-directory"], ["आदर्श तक्ता", "/ideal-dashboard"], ["इतिहास", "/history"], ["भौगोलिक माहिती", "/geography"], ["दृष्टी व ध्येय", "/mission"], ["प्रभाग माहिती", "/ward-information"]],
+    [["प्रशासन परिचय", "/administration"], ["लोकप्रतिनिधी", "/administration#representatives"], ["विभाग", "/administration#departments"], ["कर्मचारी निर्देशिका", "/administration#staff"]],
+    [["सर्व नागरिक सेवा", "/services"], ["दाखले", "/certificates"], ["जन्म प्रमाणपत्र", "/birth-certificate"], ["मृत्यू प्रमाणपत्र", "/death-certificate"], ["विवाह नोंदणी", "/marriage-registration"], ["तक्रार नोंदणी", "/complaints"], ["अर्ज स्थिती", "/application-status"], ["कर व शुल्क", "/tax"]],
     [["विकास माहिती", "/development"], ["प्रकल्प", "/projects"], ["पाणी व स्वच्छता", "/water-sanitation"], ["परवाने व बांधकाम", "/permissions"]],
     [["योजना परिचय", "/schemes"], ["केंद्र शासन योजना", "/schemes#central"], ["महाराष्ट्र शासन योजना", "/schemes#state"]],
     [["सर्व सूचना", "/notices"], ["सार्वजनिक सूचना", "/notices#public"], ["निविदा", "/notices#tenders"], ["भरती", "/notices#recruitment"]],
@@ -21,9 +21,9 @@ const groups = {
   ],
   en: [
     [],
-    [["Overview", "/about"], ["History", "/history"], ["Geography", "/geography"], ["Vision & mission", "/mission"], ["Ward information", "/ward-information"]],
-    [["Administration overview", "/administration"], ["Representatives", "/administration#representatives"], ["Departments", "/administration#departments"], ["Staff directory", "/administration"]],
-    [["All citizen services", "/services"], ["Birth certificate", "/birth-certificate"], ["Death certificate", "/death-certificate"], ["Marriage registration", "/marriage-registration"], ["Register a grievance", "/complaints"], ["Application status", "/application-status"], ["Taxes & fees", "/tax"]],
+    [["Overview", "/about"], ["Village directory", "/village-directory"], ["Village dashboard", "/ideal-dashboard"], ["History", "/history"], ["Geography", "/geography"], ["Vision & mission", "/mission"], ["Ward information", "/ward-information"]],
+    [["Administration overview", "/administration"], ["Representatives", "/administration#representatives"], ["Departments", "/administration#departments"], ["Staff directory", "/administration#staff"]],
+    [["All citizen services", "/services"], ["Certificates", "/certificates"], ["Birth certificate", "/birth-certificate"], ["Death certificate", "/death-certificate"], ["Marriage registration", "/marriage-registration"], ["Register a grievance", "/complaints"], ["Application status", "/application-status"], ["Taxes & fees", "/tax"]],
     [["Development overview", "/development"], ["Projects", "/projects"], ["Water & sanitation", "/water-sanitation"], ["Licences & building", "/permissions"]],
     [["Schemes overview", "/schemes"], ["Central government schemes", "/schemes#central"], ["Maharashtra schemes", "/schemes#state"]],
     [["All notices", "/notices"], ["Public notices", "/notices#public"], ["Tenders", "/notices#tenders"], ["Recruitment", "/notices#recruitment"]],

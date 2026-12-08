@@ -6,3 +6,274 @@
 .admin-editor-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr);gap:14px;align-items:start}.admin-editor-panel .admin-panel-heading{align-items:center}.admin-editor-form{display:grid;gap:16px;padding:18px}.admin-editor-form>label,.admin-editor-form fieldset label{display:grid;gap:6px;color:#435248;font-size:14px;font-weight:700}.admin-editor-form input,.admin-editor-form textarea,.admin-editor-form select,.grievance-table select{width:100%;padding:10px 11px;border:1px solid #dce4dc;border-radius:4px;background:#fff;color:#314236;font:inherit;font-size:14px}.admin-editor-form input:focus,.admin-editor-form textarea:focus,.admin-editor-form select:focus{outline:2px solid #8eaf92}.admin-editor-languages{display:grid;grid-template-columns:1fr 1fr;gap:12px}.admin-editor-languages fieldset{min-width:0;padding:14px;border:1px solid #e5eae5;border-radius:4px}.admin-editor-languages legend{padding:0 6px;color:#54705b;font-size:13px;font-weight:800}.admin-editor-languages fieldset label+label{margin-top:12px}.admin-editor-image{max-width:460px}.admin-editor-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid #edf0ed}.admin-editor-actions>span{display:flex;align-items:center;gap:6px;color:#5c7962;font-size:12px}.admin-editor-preview{position:sticky;top:14px;padding:16px;background:#fff;border:1px solid #e4e9e4;border-radius:5px;overflow:hidden}.editor-preview-image{height:145px;margin:12px -16px;background-position:center;background-size:cover}.admin-editor-preview>small{color:#8a958c;font-size:12px}.admin-editor-preview h2{font:700 23px/1.3 'Mukta',sans-serif;color:#203c2a;margin:5px 0}.admin-editor-preview>p{color:#67756b;font-size:14px;line-height:1.7}.editor-preview-marathi{display:grid;gap:5px;margin-top:15px;padding:12px;background:#f3f7f3}.editor-preview-marathi b{color:#8b7045;font-size:12px}.editor-preview-marathi strong{font:700 18px/1.4 'Mukta',sans-serif;color:#20422e}.editor-preview-marathi span{font:400 14px/1.7 'Mukta',sans-serif;color:#5e6d61}.admin-media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;padding:16px}.admin-media-grid article{overflow:hidden;border:1px solid #e5eae5;border-radius:5px;background:#fff}.admin-media-grid img{display:block;width:100%;height:150px;object-fit:cover}.admin-media-grid article>div{display:grid;gap:4px;padding:12px}.admin-media-grid strong{font-size:14px;color:#384a3d}.admin-media-grid small{font-size:12px;line-height:1.55;color:#77837a}.admin-panel>.admin-permission-note{margin:0 16px 16px;font-size:13px;line-height:1.55}.grievance-table select{min-width:120px;padding:7px 9px;font-size:13px}.grievance-table td{font-size:13px}.admin-sidebar nav button{font-size:14px;min-height:44px}.admin-sidebar-label{font-size:11px}.admin-sidebar .admin-brand strong{font-size:18px}.admin-sidebar .admin-brand small{font-size:12px}.admin-sidebar-bottom strong{font-size:13px}.admin-sidebar-bottom small{font-size:12px}.admin-topbar>div:first-child{font-size:13px}.admin-demo-badge{font-size:11px}.admin-page-heading h1{font-size:34px}.admin-page-heading p{font-size:15px}.admin-page-heading .admin-eyebrow{font-size:12px}.admin-stat-card{min-height:137px;padding:19px}.admin-stat-card>span{font-size:14px}.admin-stat-card strong{font-size:33px}.admin-stat-card small{font-size:12px}.admin-panel-heading h2{font-size:21px}.admin-panel-heading p{font-size:13px}.admin-activity-row{padding:16px 18px}.admin-activity-row strong,.admin-quick-panel>button,.admin-service-list>div>strong,.admin-page-list>a>strong,.admin-setting-grid strong,.admin-user-row strong{font-size:14px}.admin-activity-row small,.admin-page-list>a>span:nth-child(3),.admin-user-row small,.admin-setting-grid small{font-size:12px}.admin-status-pill{font-size:11px;padding:5px 9px}.admin-footer-note{font-size:12px}.admin-search input{font-size:13px}.admin-new-notice label,.admin-new-notice input{font-size:14px}.admin-table th{font-size:11px}.admin-table td{font-size:13px}.admin-login-card h2{font-size:33px}.admin-login-card>p{font-size:15px}.admin-login-form label,.admin-login-form input{font-size:14px}.admin-demo-credentials,.admin-demo-credentials strong,.admin-demo-credentials code{font-size:13px}.admin-login-card .admin-demo-warning{font-size:12px}.admin-login-story .admin-story-copy p{font-size:17px}.admin-login-points{font-size:15px}
 @media(max-width:900px){.admin-editor-layout{grid-template-columns:1fr}.admin-editor-preview{position:static}.admin-editor-preview .editor-preview-image{height:180px}}
 @media(max-width:650px){.admin-editor-languages{grid-template-columns:1fr}.admin-media-grid{grid-template-columns:1fr 1fr;padding:12px}.admin-media-grid img{height:120px}.admin-editor-form{padding:13px}.admin-editor-actions{align-items:flex-start;flex-direction:column}.admin-topbar>div:first-child{font-size:11px}.admin-page-heading h1{font-size:29px}.admin-sidebar nav button{font-size:12px}.admin-table td{font-size:12px}}
+.admin-gate {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  background: #f5f8fa;
+  color: #102d3c;
+}
+
+.admin-local-demo-banner {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid #e2d2a8;
+  border-radius: 5px;
+  background: #f9f2dd;
+  color: #614916;
+}
+
+.admin-demo-credentials .admin-language-button {
+  justify-self: start;
+  width: fit-content;
+  margin-block: 4px;
+}
+
+.municipal-admin .admin-sidebar {
+  min-height: 0;
+  background: #102d3c;
+}
+
+.municipal-admin .admin-sidebar nav {
+  min-height: 0;
+  overflow: auto;
+  padding-block: 10px;
+  scrollbar-width: thin;
+}
+
+.municipal-admin .admin-sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 41px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: #e2eef0;
+  font-size: .89rem;
+  line-height: 1.4;
+}
+
+.municipal-admin .admin-sidebar nav a svg,
+.admin-public-link svg {
+  flex: none;
+}
+
+.municipal-admin .admin-sidebar nav a:hover,
+.municipal-admin .admin-sidebar nav a.active {
+  background: #1a574e;
+  color: #fff;
+}
+
+.municipal-admin .admin-sidebar nav a.active {
+  box-shadow: inset 3px 0 #f3b450;
+  font-weight: 750;
+}
+
+.municipal-admin .admin-top-actions :is(a, button),
+.admin-language-button,
+.admin-public-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #14574e;
+}
+
+.municipal-admin .admin-top-actions :is(a, button),
+.admin-language-button {
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid #dce6e6;
+  border-radius: 5px;
+  background: #fff;
+  font-weight: 650;
+}
+
+.municipal-admin .admin-stat-card {
+  align-items: end;
+}
+
+.municipal-admin .admin-stat-card strong {
+  font-size: clamp(1rem, 3vw, 1.35rem);
+  line-height: 1.3;
+}
+
+.municipal-admin-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, .7fr) minmax(0, 1.3fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.municipal-admin-panel {
+  min-width: 0;
+  padding: clamp(14px, 3vw, 22px);
+}
+
+.municipal-admin-panel h2 {
+  margin: 0 0 12px;
+  font-size: 1.18rem;
+  font-weight: 750;
+  color: #102d3c;
+}
+
+.municipal-admin-panel .admin-panel-heading {
+  padding: 0 0 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.municipal-admin-panel .admin-panel-heading h2 {
+  margin: 0;
+}
+
+.municipal-admin-records {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.municipal-admin-records button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid #dce6e6;
+  border-radius: 5px;
+  background: #f5f8fa;
+  text-align: left;
+}
+
+.municipal-admin-records button[aria-pressed="true"] {
+  background: #e8f3f0;
+  border-color: #82aaa2;
+}
+
+.municipal-admin-form {
+  display: grid;
+  gap: 14px;
+}
+
+.municipal-admin-form fieldset {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #dce6e6;
+  border-radius: 6px;
+}
+
+.municipal-admin-form legend {
+  padding-inline: 5px;
+  font-weight: 750;
+  color: #14574e;
+}
+
+.municipal-admin-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.municipal-admin-fields label,
+.municipal-work-fields,
+.admin-feedback-record label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: #102d3c;
+  font-size: .88rem;
+  font-weight: 650;
+}
+
+.municipal-admin-fields :is(input, textarea, select),
+.admin-feedback-record select {
+  width: 100%;
+  min-width: 0;
+  min-height: 41px;
+  padding: 8px 9px;
+  border: 1px solid #bdcecf;
+  border-radius: 5px;
+  background: #fff;
+  color: #102d3c;
+  font: inherit;
+}
+
+.municipal-field-wide {
+  grid-column: 1 / -1;
+}
+
+.municipal-work-fields {
+  padding: 10px;
+  background: #f5f8fa;
+}
+
+.municipal-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.municipal-admin-actions button:not(.admin-primary-button),
+.municipal-admin-panel [role="alert"] button {
+  padding: 6px 10px;
+  border: 1px solid #bdcecf;
+  border-radius: 5px;
+  color: #14574e;
+  font-weight: 700;
+}
+
+.municipal-admin-panel [role="alert"] button {
+  display: block;
+  margin-top: 6px;
+}
+
+.admin-save-message {
+  margin-bottom: 10px;
+  color: #14574e;
+  font-weight: 700;
+}
+
+.municipal-admin-section {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-feedback-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(115px, auto);
+  align-items: start;
+  gap: 12px;
+  padding-block: 10px;
+  border-top: 1px solid #dce6e6;
+  overflow-wrap: anywhere;
+}
+
+.admin-feedback-record p {
+  white-space: pre-wrap;
+}
+
+.admin-feedback-record h3 {
+  font-weight: 750;
+}
+
+@media (max-width: 900px) {
+  .municipal-admin-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .municipal-admin .admin-sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 30dvh;
+  }
+  .municipal-admin-fields,
+  .admin-feedback-record {
+    grid-template-columns: 1fr;
+  }
+}
