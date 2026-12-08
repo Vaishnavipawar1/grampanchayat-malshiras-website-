@@ -8,7 +8,7 @@ import { AdminSectionEditor, AdminVillageEditor } from "../components/MunicipalA
 import { useMunicipalLanguage } from "../hooks/use-municipal-language";
 import { supabase } from "../integrations/supabase/client";
 import { editorContentKey, publicContentKey } from "../lib/municipal-content";
-import { endLocalDemo, localDemoAvailable, localDemoCredentials, localDemoSignedIn, startLocalDemo } from "../lib/local-municipal-demo";
+import { endLocalDemo, hostedDemoAvailable, localDemoAvailable, localDemoCredentials, localDemoSignedIn, openBrowserDemo, startLocalDemo } from "../lib/local-municipal-demo";
 import { getMunicipalSection, municipalSections, type Language, type RecordType } from "../lib/municipal-sections";
 
 export const Route = createFileRoute("/admin")({
@@ -43,6 +43,10 @@ function MunicipalAdmin() {
   useEffect(() => {
     setDemoAvailable(localDemoAvailable());
     setDemo(localDemoSignedIn());
+    if (hostedDemoAvailable()) {
+      setSession(null);
+      return undefined;
+    }
     try {
       const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
         const nextUser = nextSession?.user.id;
@@ -179,6 +183,7 @@ function AdminOverview({ lang, demo }: { lang: Language; demo: boolean }) {
 
 function AdminLogin({ lang, toggleLanguage, setupError, onDemoLogin }: { lang: Language; toggleLanguage: () => void; setupError: string; onDemoLogin: () => void }) {
   const mr = lang === "mr";
+  const hostedDemo = hostedDemoAvailable();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -220,14 +225,25 @@ function AdminLogin({ lang, toggleLanguage, setupError, onDemoLogin }: { lang: L
         <div className="admin-login-card">
           <a className="admin-mobile-brand" href="/">{mr ? "ग्रामपंचायत माळशिरस" : "Malshiras Gram Panchayat"}</a>
           <button type="button" className="admin-language-button" onClick={toggleLanguage}><Languages size={17} aria-hidden="true" />{mr ? "English" : "मराठी"}</button>
-          <h2>{mr ? "प्रशासन प्रवेश" : "Admin sign-in"}</h2>
-          <form onSubmit={login} className="admin-login-form">
+          <h2>{hostedDemo ? (mr ? "डेमो Admin" : "Demo admin") : (mr ? "प्रशासन प्रवेश" : "Admin sign-in")}</h2>
+          {hostedDemo ? <div className="admin-login-form">
+            <p>{mr ? "नमुना माहिती पाहा, बदल करा आणि ती वेबसाइटवर कशी दिसते ते तपासा. बदल याच ब्राउझरमध्ये जतन होतात." : "Explore sample records, edit them and see how they look on the website. Changes are saved in this browser."}</p>
+            {error && <p className="admin-login-error" role="alert">{error}</p>}
+            <button className="admin-primary-button" type="button" onClick={() => {
+              try {
+                openBrowserDemo();
+                onDemoLogin();
+              } catch {
+                setError(mr ? "डेमो उघडण्यासाठी ब्राउझरमध्ये साइटचा डेटा जतन करण्याची परवानगी द्या." : "Allow this site to save data in your browser to open the demo.");
+              }
+            }}>{mr ? "डेमो उघडा" : "Open demo"}</button>
+          </div> : <form onSubmit={login} className="admin-login-form">
             <label>{mr ? "ईमेल" : "Email"}<input name="email" type="email" autoComplete="username" required /></label>
             <label>{mr ? "पासवर्ड" : "Password"}<input name="password" type="password" autoComplete="current-password" required /></label>
             {(error || setupError) && <p className="admin-login-error" role="alert">{error || setupError}</p>}
             <button className="admin-primary-button" type="submit" disabled={pending}>{pending ? (mr ? "प्रवेश करत आहे…" : "Signing in…") : (mr ? "प्रवेश करा" : "Sign in")}</button>
-          </form>
-          {import.meta.env.DEV && localDemoAvailable() && (
+          </form>}
+          {import.meta.env.DEV && !hostedDemo && localDemoAvailable() && (
             <div className="admin-demo-credentials">
               <strong>{mr ? "स्थानिक डेमो लॉगिन" : "Local demo login"}</strong>
               <span>{mr ? "ईमेल" : "Email"} <code>{localDemoCredentials.email}</code></span>

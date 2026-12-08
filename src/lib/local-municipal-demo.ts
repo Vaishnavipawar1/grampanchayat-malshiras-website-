@@ -4,13 +4,19 @@ export const localDemoCredentials = import.meta.env.DEV
 
 const activeKey = "malshiras-demo:active";
 const sessionKey = "malshiras-demo:session";
+const hostedDemoHostname = "grampanchayat-malshiras-website.vercel.app";
+
+export function hostedDemoAvailable() {
+  return typeof window !== "undefined" && window.location.hostname === hostedDemoHostname;
+}
 
 export function localDemoAvailable() {
-  return import.meta.env.DEV && typeof window !== "undefined" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+  return hostedDemoAvailable() || (import.meta.env.DEV && typeof window !== "undefined" &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname));
 }
 
 export function localDemoActive() {
+  if (hostedDemoAvailable()) return true;
   if (!localDemoAvailable()) return false;
   try { return localStorage.getItem(activeKey) === "1"; } catch { return false; }
 }
@@ -21,10 +27,15 @@ export function localDemoSignedIn() {
 }
 
 export function startLocalDemo(email: string, password: string) {
-  if (!localDemoAvailable() || email.toLowerCase() !== localDemoCredentials.email || password !== localDemoCredentials.password) return false;
-  sessionStorage.setItem(sessionKey, "1");
-  localStorage.setItem(activeKey, "1");
+  if (!import.meta.env.DEV || !localDemoAvailable() || email.toLowerCase() !== localDemoCredentials.email || password !== localDemoCredentials.password) return false;
+  openBrowserDemo();
   return true;
+}
+
+export function openBrowserDemo() {
+  if (!localDemoAvailable()) return;
+  sessionStorage.setItem(sessionKey, "1");
+  if (!hostedDemoAvailable()) localStorage.setItem(activeKey, "1");
 }
 
 export function endLocalDemo() {

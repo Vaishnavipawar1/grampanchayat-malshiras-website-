@@ -35,7 +35,7 @@ export function FeedbackForm({ lang }: { lang: Language }) {
     }
     setPending(true);
     try {
-      if (demo) {
+      if (localDemoActive()) {
         const records = readDemoData(demoInboxKey, sampleMessages);
         writeDemoData(demoInboxKey, [{ id: crypto.randomUUID(), subject: field("subject"), message: field("message"), first_name: field("first_name"), mobile: "", email: "", status: "new" }, ...records]);
         void client.invalidateQueries({ queryKey: inboxKey });
