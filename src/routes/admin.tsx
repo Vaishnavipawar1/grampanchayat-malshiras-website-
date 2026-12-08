@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Activity, Bell, CalendarDays, ClipboardList, Home, Image, Landmark, Languages, LayoutDashboard, LogOut, MapPin, MessageSquareText, ShieldCheck, Users, Wallet, type LucideIcon } from "lucide-react";
+import { Activity, Bell, CalendarDays, ChevronRight, ClipboardList, Home, Image, Landmark, Languages, LayoutDashboard, LogOut, MapPin, MessageSquareText, ShieldCheck, Users, Wallet, type LucideIcon } from "lucide-react";
 import { FeedbackInbox } from "../components/MunicipalFeedback";
 import { AdminSectionEditor, AdminVillageEditor } from "../components/MunicipalAdminEditor";
 import { useMunicipalLanguage } from "../hooks/use-municipal-language";
@@ -134,9 +134,13 @@ function MunicipalAdmin() {
         </header>
         <div className="admin-main">
           <div className="admin-page-heading"><h1>{title}</h1></div>
-          {demo && <p className="admin-local-demo-banner">{mr ? "स्थानिक डेमो · बदल याच ब्राउझरमध्ये जतन होतात." : "Local demo · Changes are saved in this browser."}</p>}
+          {demo && <div className="admin-local-demo-banner">
+            <strong>{mr ? "स्थानिक डेमो" : "Local demo"}</strong>
+            <p>{mr ? "प्रत्येक विभागात नमुना दिला आहे. तुम्ही केलेले बदल याच ब्राउझरमध्ये दिसतील." : "Every section has sample content. Your changes appear in this browser."}</p>
+            <a className="admin-public-link" href={section ? `/${section.slug}` : "/"}>{mr ? "वेबसाइटवर कसं दिसतं ते पहा" : "See how it looks on the website"}<ChevronRight size={16} aria-hidden="true" /></a>
+          </div>}
           {!demo && authError && <p className="admin-login-error" role="alert">{authError}</p>}
-          {!section ? <AdminOverview lang={lang} /> : section.type === "village" ? <AdminVillageEditor lang={lang} /> : (
+          {!section ? <AdminOverview lang={lang} demo={demo} /> : section.type === "village" ? <AdminVillageEditor lang={lang} /> : (
             <div className="municipal-admin-section" key={section.slug}>
               {section.type === "feedback" && <FeedbackInbox lang={lang} />}
               <AdminSectionEditor section={section} lang={lang} />
@@ -148,9 +152,19 @@ function MunicipalAdmin() {
   );
 }
 
-function AdminOverview({ lang }: { lang: Language }) {
-  const featuredSections = municipalSections.filter(({ slug }) => ["ideal-dashboard", "notices", "development", "gallery"].includes(slug));
+function AdminOverview({ lang, demo }: { lang: Language; demo: boolean }) {
+  const mr = lang === "mr";
+  const featuredSections = municipalSections.filter(({ slug }) => ["ideal-dashboard", "notices", "tax", "development", "gallery", "feedback"].includes(slug));
   return (
+    <>
+    {demo && <section className="admin-panel municipal-admin-panel demo-guide">
+      <h2>{mr ? "माहिती कशी टाकायची?" : "How to add information"}</h2>
+      <ol>
+        <li>{mr ? "डाव्या बाजूने विभाग निवडा. पहिल्यांदा ‘सूचना’ उघडून पाहा." : "Choose a section from the menu. Start with Notices."}</li>
+        <li>{mr ? "नमुना नोंदीवर क्लिक करा किंवा ‘नवीन नोंद’ दाबा. नाव आणि माहिती भरा." : "Choose a sample to edit or click New record. Enter a name and the details."}</li>
+        <li>{mr ? "‘वेबसाइटवर प्रकाशित करा’ दाबा. मग ‘वेबसाइटवर कसं दिसतं ते पहा’ उघडा." : "Click Publish to website, then open See how it looks on the website."}</li>
+      </ol>
+    </section>}
     <div className="admin-stat-grid">
       {featuredSections.map((section) => {
         const Icon = icons[section.type];
@@ -159,6 +173,7 @@ function AdminOverview({ lang }: { lang: Language }) {
         </Link>;
       })}
     </div>
+    </>
   );
 }
 

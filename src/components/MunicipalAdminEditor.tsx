@@ -89,6 +89,7 @@ export function AdminSectionEditor({ section, lang }: { section: MunicipalSectio
       </section>
       <section className="admin-panel municipal-admin-panel">
         <h2>{payment ? (mr ? "देयक आणि UPI सेटिंग्ज" : "Dues and UPI settings") : selected ? (mr ? "नोंद संपादित करा" : "Edit record") : (mr ? "नवीन नोंद" : "New record")}</h2>
+        {!payment && section.type !== "feedback" && <p className="admin-field-help">{mr ? "शीर्षक मराठीत किंवा इंग्रजीत भरा. खाली माहिती लिहा आणि तयार झाल्यावर प्रकाशित करा." : "Enter a title in Marathi or English, add the details below and publish when ready."}</p>}
         {payment && <p>{mr ? "ग्रामपंचायतीच्या खात्याचा अधिकृत QR वापरा. सार्वजनिक PDF मध्ये मिळकत क्रमांक आणि देय रक्कम ठेवा. आधार, मोबाईल किंवा बँक तपशील काढा." : "Use the Gram Panchayat account’s official QR. Publish property references and amounts due in the PDF. Remove Aadhaar numbers, mobile numbers and bank details."}</p>}
         {section.type === "feedback" && <p>{mr ? "इथे अभिप्राय पृष्ठासाठी सार्वजनिक मार्गदर्शन लिहा. नागरिकांचे संदेश व संपर्क तपशील वरच्या इनबॉक्समध्ये आहेत." : "Use this editor for public guidance on the feedback page. Resident messages and contact details are in the inbox above."}</p>}
         {feedback && <p className="admin-save-message" role="status">{feedback}</p>}

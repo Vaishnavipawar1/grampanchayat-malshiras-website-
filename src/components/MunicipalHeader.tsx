@@ -1,5 +1,6 @@
 import { useState, type PointerEvent } from "react";
 import { ArrowRight, ChevronDown, Languages, Menu, X } from "lucide-react";
+import { useLocalDemo } from "../hooks/use-municipal-content";
 
 type Props = { lang: "mr" | "en"; onToggleLanguage: () => void };
 
@@ -39,9 +40,11 @@ function isDesktopHover(event: PointerEvent<HTMLDetailsElement>) {
 export function MunicipalHeader({ lang, onToggleLanguage }: Props) {
   const [open, setOpen] = useState(false);
   const mr = lang === "mr";
+  const demo = useLocalDemo();
 
   return (
     <>
+      {demo && <div role="note" className="public-demo-banner"><div className="site-container">{mr ? "वेबसाइटचा नमुना · काही नोंदी आणि रकमा काल्पनिक आहेत." : "Website demo · Some records and amounts are fictional."}<a href="/admin">{mr ? "माहिती संपादित करा" : "Edit sample content"}</a></div></div>}
       <div className="utility-bar">
         <div className="site-container utility-inner">
           <span>{mr ? "महाराष्ट्र शासन | पुणे जिल्हा" : "Government of Maharashtra | Pune District"}</span>

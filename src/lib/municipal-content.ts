@@ -1,6 +1,7 @@
 import { supabase } from "../integrations/supabase/client";
 import type { MunicipalSection } from "./municipal-sections";
 import { localDemoActive, readDemoData, writeDemoData } from "./local-municipal-demo";
+import { demoEntries, demoVillage } from "./municipal-demo-records";
 
 export const publicContentKey = ["municipal-public"] as const;
 export const editorContentKey = ["municipal-editor"] as const;
@@ -72,7 +73,7 @@ function readDetails(content: string) {
 
 export async function fetchEntries(section: MunicipalSection, publicOnly: boolean) {
   if (localDemoActive()) {
-    const entries = readDemoData<MunicipalEntry[]>(section.slug, []);
+    const entries = readDemoData(section.slug, demoEntries(section, blankEntry));
     return publicOnly ? entries.filter((entry) => entry.status === "published") : entries;
   }
   const now = new Date().toISOString();
@@ -130,7 +131,7 @@ export async function saveEntry(section: MunicipalSection, entry: MunicipalEntry
   }
   if (section.type === "finance" && (!entry.amount || !Number.isFinite(Number(entry.amount)) || Number(entry.amount) < 0)) throw new Error("Enter a non-negative amount.");
   if (localDemoActive()) {
-    const records = readDemoData<MunicipalEntry[]>(section.slug, []);
+    const records = readDemoData(section.slug, demoEntries(section, blankEntry));
     if (section.type === "payment" && !entry.id && records.length) throw new Error("Edit the existing payment settings.");
     if (entry.id && !records.some((record) => record.id === id && record.revision === entry.revision)) {
       throw new Error("The record changed. Reload it and try again.");
@@ -193,7 +194,7 @@ export function confirmWrite(result: { data: unknown; error: { message: string }
 }
 
 export async function fetchVillageRecord() {
-  if (localDemoActive()) return readDemoData<{ content_en: string; updated_at: string } | null>(villageSlug, null);
+  if (localDemoActive()) return readDemoData(villageSlug, { content_en: JSON.stringify(demoVillage), updated_at: "sample" });
   const { data, error } = await supabase.from("news").select("content_en,updated_at")
     .eq("slug", villageSlug).eq("status", "published").lte("published_at", new Date().toISOString()).maybeSingle();
   if (error) throw error;

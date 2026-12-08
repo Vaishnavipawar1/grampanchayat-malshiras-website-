@@ -3,11 +3,17 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchEntries, fetchVillageRecord, publicContentKey } from "../lib/municipal-content";
 import { getMunicipalSection, type MunicipalSection } from "../lib/municipal-sections";
 import { readVillageDashboard } from "../lib/village-dashboard";
+import { localDemoActive } from "../lib/local-municipal-demo";
 
 function useHydrated() {
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
   return hydrated;
+}
+
+export function useLocalDemo() {
+  const hydrated = useHydrated();
+  return hydrated && localDemoActive();
 }
 
 export function usePublicEntries(section: MunicipalSection) {

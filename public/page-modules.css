@@ -772,11 +772,20 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.municipal-interior .municipal-layout-payment .inner-content {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.municipal-layout-payment .tax-payment {
+  margin-top: 0;
+  padding-top: 0;
+  border: 0;
+}
+
 .tax-payment-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  align-items: start;
+  grid-template-columns: minmax(235px, .68fr) minmax(0, 1.32fr);
+  gap: 16px;
 }
 
 .tax-payment-card {
@@ -798,12 +807,34 @@
   color: #14574e;
 }
 
-.tax-payment-card .button {
+.tax-payment-scan {
+  text-align: center;
+}
+
+.tax-payment-scan .tax-payment-icon {
+  margin-inline: auto;
+}
+
+.tax-pdf-open {
   display: inline-flex;
   gap: 7px;
   align-items: center;
+  margin-top: 8px;
+  color: #14574e;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tax-payment-pdf {
+  display: block;
+  width: 100%;
+  min-height: 340px;
+  height: clamp(340px, 40vw, 540px);
   margin-top: 10px;
-  background: #14574e;
+  border: 1px solid #dce6e6;
+  border-radius: 6px;
+  background: #fff;
 }
 
 .tax-payment-qr {
@@ -811,6 +842,7 @@
   max-width: 100%;
   padding: 12px;
   margin-block: 14px;
+  margin-inline: auto;
   background: #fff;
   border: 1px solid #dce6e6;
 }
@@ -825,4 +857,23 @@
   .tax-payment-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.public-demo-banner {
+  padding: 7px 0;
+  background: #f9f2dd;
+  color: #614916;
+  font-size: .85rem;
+}
+
+.public-demo-banner .site-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 18px;
+}
+
+.public-demo-banner a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
 }

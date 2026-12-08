@@ -24,6 +24,23 @@
   color: #614916;
 }
 
+.admin-local-demo-banner p,
+.admin-field-help {
+  margin: 3px 0 10px;
+}
+
+.demo-guide {
+  margin-bottom: 16px;
+}
+
+.demo-guide ol {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-inline-start: 22px;
+  list-style: decimal;
+}
+
 .admin-demo-credentials .admin-language-button {
   justify-self: start;
   width: fit-content;

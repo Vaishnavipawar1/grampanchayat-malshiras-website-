@@ -138,8 +138,9 @@ describe("Municipal publishing", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const view = render(createElement(QueryClientProvider, { client }, createElement(TaxPayments, { section, lang: "en" })));
     try {
-      expect(await screen.findByRole("link", { name: "Open dues statement" })).toHaveAttribute("href", "/test-dues.pdf");
-      expect(screen.getByRole("img", { name: "Gram Panchayat UPI payment QR" })).toHaveAttribute("src", "/test-qr.png");
+      expect(screen.getByTitle("Property and water tax dues PDF")).toHaveAttribute("src", expect.stringContaining("/tax-demo/dues-en.pdf"));
+      expect(await screen.findByRole("img", { name: "Gram Panchayat UPI payment QR" })).toHaveAttribute("src", "/test-qr.png");
+      expect(screen.getByRole("link", { name: "Open dues statement" })).toHaveAttribute("href", "/test-dues.pdf");
     } finally {
       view.unmount();
       client.clear();

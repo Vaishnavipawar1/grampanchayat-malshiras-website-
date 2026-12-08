@@ -13,6 +13,8 @@ import { malshirasAddress } from "../lib/malshiras";
 import { getMunicipalSection } from "../lib/municipal-sections";
 import { usePublicEntries } from "../hooks/use-municipal-content";
 
+const taxSection = getMunicipalSection("tax")!;
+
 export const Route = createFileRoute("/$page")({
   component: ContentPage,
   head: ({ params }) => {
@@ -47,7 +49,7 @@ const content: Record<string, { mr: [string,string,string]; en: [string,string,s
   "marriage-registration":{mr:["विवाह नोंदणी","विवाह नोंद व दाखला","विवाहाची नोंद झाल्यानंतर दाखला मिळवण्यासाठी शासकीय सेवा वापरा."],en:["Marriage registration","Marriage registration and certificate","Use the government certificate service once the marriage has been registered."]},
   tax:{mr:["घरपट्टी व पाणीपट्टी","घरपट्टी व पाणीपट्टी",""],en:["Property and water tax","Property and water tax",""]},
   permissions:{mr:["परवाने व बांधकाम","व्यापार परवाने आणि बांधकाम परवानगी","अर्जाची प्रक्रिया व आवश्यक कागदपत्रे अधिकृतरीत्या निश्चित झाल्यावर येथे उपलब्ध होतील."],en:["Licences & building permissions","Trade licences and building permissions","Application steps and required documents will be available here when officially confirmed."]},
-  "water-sanitation":{mr:["पाणी व स्वच्छता","नागरी सुविधा","पाणीपुरवठा, स्वच्छता आणि कचरा व्यवस्थापनाबाबतची माहिती आणि कार्यालयीन संपर्क तपशील उपलब्ध झाल्यावर येथे दिले जातील."],en:["Water & sanitation","Civic amenities","Information and office contacts for water supply, sanitation and waste management will be shared here when available."]},
+  "water-sanitation":{mr:["पाणी व स्वच्छता","पाणीपुरवठा व पाणीपट्टी","पाणीपुरवठा, स्वच्छता किंवा कचरा व्यवस्थापनाबाबत ग्रामपंचायत कार्यालयाशी संपर्क साधा."],en:["Water & sanitation","Water supply and water tax","Contact the Gram Panchayat office for water supply, sanitation or waste collection enquiries."]},
   complaints:{mr:["तक्रार नोंदणी","नागरी तक्रार किंवा अभिप्राय पाठवा","हा फॉर्म सध्या स्थानिक पूर्वावलोकनासाठी आहे. तक्रारी पाठवणारी सुरक्षित शासकीय प्रणाली जोडलेली नाही; कृपया येथे वैयक्तिक किंवा संवेदनशील माहिती भरू नका."],en:["Grievances","Send a civic concern or feedback","This form is currently a local preview. A secure government system for receiving submissions is not connected; please do not enter personal or sensitive information here."]},
   "application-status":{mr:["अर्ज स्थिती","अर्जाची स्थिती तपासा","सुरक्षित अर्ज-स्थिती प्रणाली उपलब्ध झाल्यावर येथे जोडली जाईल."],en:["Application status","Check an application","A secure application tracking service will be connected here when available."]},
   feedback:{mr:["अभिप्राय","आपले मत कळवा","ग्रामपंचायतीच्या कामकाजाबद्दल आपला अभिप्राय किंवा सूचना पाठवा."],en:["Feedback","Share your feedback","Send comments or suggestions about the Gram Panchayat’s work."]},
@@ -87,8 +89,11 @@ function ContentPage() {
   const pageTitle = !basePage && section ? section[lang] : title;
   const crumb = !basePage && section ? section[lang] : label;
   const mr = lang === "mr";
+  const waterPage = page === "water-sanitation";
+  const paymentSection = waterPage ? taxSection : section?.type === "payment" ? section : undefined;
   const isVillageArticle = ["about", "history", "geography", "mission"].includes(page);
-  const layout = page === "ward-information" ? "people"
+  const layout = paymentSection ? "payment"
+    : page === "ward-information" ? "people"
     : isVillageArticle ? "heritage"
     : page === "services" ? "service"
     : page === "village-directory" ? "index"
@@ -111,10 +116,10 @@ function ContentPage() {
         </header>
         <div className={`site-container inner-content inner-content-${page}`}>
           <article className={`content-card content-card-${page}`}>
+            {paymentSection && <TaxPayments section={paymentSection} lang={lang} />}
             {!isVillageArticle && (basePage || !section) && description && <p className="content-lead">{description}</p>}
             {page === "village-directory" && <MunicipalDirectory lang={lang} />}
             {section?.type === "village" && <VillageDashboard lang={lang} />}
-            {section?.type === "payment" && <TaxPayments section={section} lang={lang} />}
             {page === "administration" ? <ManagedAdministration lang={lang} /> : basePage && page !== "village-directory" && page !== "feedback" && section?.type !== "payment" && <MalshirasFacts page={page} lang={lang} {...(isVillageArticle ? { intro: description } : {})} />}
             {section && section.type !== "village" && section.type !== "notice" && section.type !== "payment" && page !== "administration" && (
               <MunicipalRecords section={section} lang={lang} standalone={!basePage} />
@@ -141,9 +146,8 @@ function ContentPage() {
             )}
             {page === "complaints" && <CitizenPreviewForm lang={lang} />}
             {page === "feedback" && <FeedbackForm lang={lang} />}
-            {page === "water-sanitation" && <a className="facts-source-link" href="/tax">{mr ? "पाणीपट्टीची देय रक्कम पहा" : "Check water tax dues"}<ArrowRight size={16} aria-hidden="true" /></a>}
           </article>
-          <PageSidebar page={page} lang={lang} />
+          {!paymentSection && <PageSidebar page={page} lang={lang} />}
         </div>
       </main>
       <MunicipalFooter lang={lang} />
